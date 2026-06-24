@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سیستم حسابداری صندوق اتحاد</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#6366f1;--primary-dark:#4f46e5;--primary-light:#a5b4fc;--secondary:#8b5cf6;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;--info:#3b82f6;--dark:#1e293b;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;--gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;--gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;--shadow-sm:0 1px 2px 0 rgba(0,0,0,0.05);--shadow:0 4px 6px -1px rgba(0,0,0,0.1),0 2px 4px -1px rgba(0,0,0,0.06);--shadow-md:0 10px 15px -3px rgba(0,0,0,0.1),0 4px 6px -2px rgba(0,0,0,0.05);--shadow-lg:0 20px 25px -5px rgba(0,0,0,0.1),0 10px 10px -5px rgba(0,0,0,0.04);--shadow-xl:0 25px 50px -12px rgba(0,0,0,0.25);--radius:16px;--radius-lg:24px;--radius-xl:32px;--transition:all 0.3s cubic-bezier(0.4,0,0.2,1)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Vazirmatn',system-ui,sans-serif}
+body{background:radial-gradient(ellipse at top,rgba(255,255,255,0.15) 0%,transparent 50%),radial-gradient(ellipse at bottom,#4c1d95 0%,transparent 60%),linear-gradient(135deg,#667eea 0%,#764ba2 50%,#f093fb 100%);background-attachment:fixed;min-height:100vh;padding:20px;position:relative;overflow-x:hidden;transition:background 0.3s ease}
+[data-theme="dark"] body{background:radial-gradient(ellipse at top,rgba(255,255,255,0.05) 0%,transparent 50%),radial-gradient(ellipse at bottom,#1e1b4b 0%,transparent 60%),linear-gradient(135deg,#1e293b 0%,#334155 50%,#475569 100%)}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(circle at 20% 50%,rgba(255,255,255,0.15) 0%,transparent 50%),radial-gradient(circle at 80% 80%,rgba(255,255,255,0.12) 0%,transparent 50%),radial-gradient(circle at 40% 20%,rgba(255,255,255,0.08) 0%,transparent 50%);pointer-events:none;z-index:0}
+.container{max-width:1600px;margin:0 auto;position:relative;z-index:1}
+.floating-shape{position:fixed;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.25),rgba(255,255,255,0.05) 60%,transparent 80%);pointer-events:none;z-index:0;animation:float 20s infinite ease-in-out;box-shadow:inset -10px -10px 30px rgba(0,0,0,0.15),inset 10px 10px 30px rgba(255,255,255,0.2),0 20px 40px rgba(0,0,0,0.15)}
+.floating-shape:nth-child(1){width:300px;height:300px;top:-150px;left:-150px;animation-delay:0s}
+.floating-shape:nth-child(2){width:200px;height:200px;top:60%;right:-100px;animation-delay:-5s}
+.floating-shape:nth-child(3){width:150px;height:150px;bottom:-75px;left:30%;animation-delay:-10s}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(0deg)}33%{transform:translate(30px,-30px) rotate(120deg)}66%{transform:translate(-20px,20px) rotate(240deg)}}
+.login-page,.app-page,.force-change-page{background:linear-gradient(145deg,rgba(255,255,255,1) 0%,rgba(248,250,252,0.98) 100%);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:var(--radius-xl);padding:40px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 20px 40px rgba(79,70,229,0.25),0 40px 80px rgba(0,0,0,0.2),0 0 0 1px rgba(255,255,255,0.5) inset;animation:slideUp 0.6s cubic-bezier(0.4,0,0.2,1);border-top:1px solid rgba(255,255,255,0.9);border-bottom:1px solid rgba(99,102,241,0.2);position:relative;transition:background 0.3s ease}
+[data-theme="dark"] .login-page,[data-theme="dark"] .app-page,[data-theme="dark"] .force-change-page{background:linear-gradient(145deg,rgba(30,41,59,1) 0%,rgba(51,65,85,0.98) 100%)}
+.login-page::before,.app-page::before,.force-change-page::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,0.4) 0%,transparent 100%);border-radius:var(--radius-xl) var(--radius-xl) 0 0;pointer-events:none}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.login-header,.force-header{text-align:center;margin-bottom:40px;position:relative}
+.login-header::after{content:'';display:block;width:80px;height:4px;background:linear-gradient(90deg,var(--primary),var(--secondary));margin:20px auto 0;border-radius:2px;box-shadow:0 2px 4px rgba(99,102,241,0.4),0 1px 0 rgba(255,255,255,0.8) inset}
+.login-header h1,.force-header h1{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:2.2rem;font-weight:800;margin-bottom:10px;text-shadow:0 2px 4px rgba(99,102,241,0.2)}
+.login-header .logo-container{width:100px;height:100px;margin:0 auto 20px;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px rgba(99,102,241,0.3);border:4px solid white;background:linear-gradient(145deg,#ffffff,#f1f5f9)}
+.login-header .logo-container img{width:100%;height:100%;object-fit:cover}
+.login-form,.force-form{max-width:420px;margin:0 auto}
+.input-group{margin-bottom:22px;position:relative}
+.input-group label{display:block;margin-bottom:10px;font-weight:600;color:var(--gray-700);font-size:0.95rem;text-shadow:0 1px 0 rgba(255,255,255,0.8)}
+.input-group label i{margin-left:6px;color:var(--primary)}
+.input-group input, .input-group textarea, .input-group select{width:100%;padding:14px 16px;border:2px solid var(--gray-200);border-radius:14px;font-size:1rem;transition:var(--transition);background:linear-gradient(145deg,#ffffff,#f8fafc);color:var(--gray-800);box-shadow:inset 0 2px 4px rgba(0,0,0,0.06),inset 0 -1px 2px rgba(255,255,255,0.9),0 1px 0 rgba(255,255,255,0.9),0 2px 4px rgba(0,0,0,0.04); font-family: 'Vazirmatn', sans-serif;}
+[data-theme="dark"] .input-group input,[data-theme="dark"] .input-group textarea,[data-theme="dark"] .input-group select{background:linear-gradient(145deg,#1e293b,#334155);color:#fbbf24;border-color:#475569}
+[data-theme="dark"] .input-group input::placeholder,[data-theme="dark"] .input-group textarea::placeholder{color:#94a3b8}
+.input-group input:focus, .input-group textarea:focus, .input-group select:focus{outline:none;border-color:var(--primary);background:linear-gradient(145deg,#ffffff,#f1f5f9);box-shadow:inset 0 2px 6px rgba(99,102,241,0.15),inset 0 -1px 2px rgba(255,255,255,0.9),0 0 0 4px rgba(99,102,241,0.15),0 4px 8px rgba(99,102,241,0.2)}
+[data-theme="dark"] .input-group input:focus,[data-theme="dark"] .input-group textarea:focus,[data-theme="dark"] .input-group select:focus{background:linear-gradient(145deg,#1e293b,#0f172a);color:#fbbf24}
+.btn{width:100%;padding:14px;background:linear-gradient(180deg,#818cf8 0%,#6366f1 50%,#4f46e5 100%);color:white;border:none;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:var(--transition);position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 4px 0 #3730a3,0 6px 12px rgba(79,70,229,0.4),0 10px 20px rgba(0,0,0,0.15);text-shadow:0 1px 2px rgba(0,0,0,0.3);border-top:1px solid rgba(255,255,255,0.4);border-bottom:1px solid rgba(0,0,0,0.3)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 6px 0 #3730a3,0 10px 20px rgba(79,70,229,0.5),0 15px 30px rgba(0,0,0,0.2)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #3730a3,0 2px 4px rgba(79,70,229,0.3),0 4px 8px rgba(0,0,0,0.15)}
+.btn-forgot{background:linear-gradient(180deg,#fcd34d 0%,#f59e0b 50%,#d97706 100%);margin-top:12px;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 4px 0 #92400e,0 6px 12px rgba(217,119,6,0.4),0 10px 20px rgba(0,0,0,0.15);border-bottom:1px solid rgba(0,0,0,0.3)}
+.btn-forgot:hover{box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 6px 0 #92400e,0 10px 20px rgba(217,119,6,0.5),0 15px 30px rgba(0,0,0,0.2)}
+.btn-forgot:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #92400e,0 2px 4px rgba(217,119,6,0.3)}
+.btn-small{width:auto;padding:8px 16px;font-size:0.85rem;border-radius:20px;font-weight:700;display:inline-flex;align-items:center;gap:6px;margin:2px;position:relative;transition:var(--transition);border-top:1px solid rgba(255,255,255,0.4);border-bottom:1px solid rgba(0,0,0,0.2)}
+.btn-small:hover{transform:translateY(-2px)}
+.btn-small:active{transform:translateY(1px)}
+.btn i, .btn-small i, .small-btn i, .upload-all-btn i {display: inline-flex;align-items: center;justify-content: center;color: white !important;filter: drop-shadow(0 1px 1px rgba(0,0,0,0.3));}
+[data-theme="dark"] .btn i,[data-theme="dark"] .btn-small i,[data-theme="dark"] .small-btn i,[data-theme="dark"] .upload-all-btn i {filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)) brightness(1.1);color: #ffffff !important;}
+.success-btn{background:linear-gradient(180deg,#34d399 0%,#10b981 50%,#059669 100%)!important;color:white!important;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 3px 0 #065f46,0 5px 10px rgba(16,185,129,0.4)!important}
+.success-btn:hover{box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 5px 0 #065f46,0 8px 16px rgba(16,185,129,0.5)!important}
+.success-btn:active{box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #065f46,0 2px 4px rgba(16,185,129,0.3)!important}
+.danger-btn{background:linear-gradient(180deg,#f87171 0%,#ef4444 50%,#dc2626 100%)!important;color:white!important;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 3px 0 #991b1b,0 5px 10px rgba(220,38,38,0.4)!important}
+.danger-btn:hover{box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 5px 0 #991b1b,0 8px 16px rgba(220,38,38,0.5)!important}
+.danger-btn:active{box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #991b1b,0 2px 4px rgba(220,38,38,0.3)!important}
+.edit-btn{background:linear-gradient(180deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%)!important;color:white!important;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 3px 0 #92400e,0 5px 10px rgba(217,119,6,0.4)!important}
+.edit-btn:hover{box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 5px 0 #92400e,0 8px 16px rgba(217,119,6,0.5)!important}
+.edit-btn:active{box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #92400e,0 2px 4px rgba(217,119,6,0.3)!important}
+.info-btn{background:linear-gradient(180deg,#60a5fa 0%,#3b82f6 50%,#2563eb 100%)!important;color:white!important;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 3px 0 #1e40af,0 5px 10px rgba(37,99,235,0.4)!important}
+.info-btn:hover{box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 5px 0 #1e40af,0 8px 16px rgba(37,99,235,0.5)!important}
+.info-btn:active{box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #1e40af,0 2px 4px rgba(37,99,235,0.3)!important}
+.settings-btn{background:linear-gradient(180deg,#94a3b8 0%,#64748b 50%,#475569 100%)!important;color:white!important;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 3px 0 #334155,0 5px 10px rgba(100,116,139,0.4)!important}
+.settings-btn:hover{box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 5px 0 #334155,0 8px 16px rgba(100,116,139,0.5)!important}
+.settings-btn:active{box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #334155,0 2px 4px rgba(100,116,139,0.3)!important}
+.upload-all-btn{background:linear-gradient(180deg,#a78bfa 0%,#8b5cf6 50%,#7c3aed 100%)!important;color:white!important;margin-bottom:0;padding:16px 28px;font-size:1rem;display:inline-flex;align-items:center;gap:10px;width:auto;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 4px 0 #5b21b6,0 6px 12px rgba(124,58,237,0.4),0 10px 20px rgba(0,0,0,0.15)!important;border-bottom:1px solid rgba(0,0,0,0.3)}
+.upload-all-btn:hover{box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 6px 0 #5b21b6,0 10px 20px rgba(124,58,237,0.5),0 15px 30px rgba(0,0,0,0.2)!important}
+.upload-all-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #5b21b6,0 2px 4px rgba(124,58,237,0.3)!important}
+.error-msg{color:var(--danger);text-align:center;margin-top:18px;font-size:0.9rem;font-weight:600;padding:10px;background:linear-gradient(145deg,rgba(254,226,226,0.9),rgba(254,202,202,0.9));border-radius:10px;display:none;animation:shake 0.4s;box-shadow:inset 0 2px 4px rgba(239,68,68,0.15),0 2px 4px rgba(239,68,68,0.1),0 1px 0 rgba(255,255,255,0.8);border:1px solid rgba(239,68,68,0.2)}
+[data-theme="dark"] .error-msg{background:linear-gradient(145deg,rgba(127,29,29,0.6),rgba(153,27,27,0.5));color:#fca5a5;border-color:#dc2626}
+.error-msg.show{display:block}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.success-msg{color:var(--success);text-align:center;margin-top:18px;font-size:0.9rem;font-weight:600;padding:10px;background:linear-gradient(145deg,rgba(209,250,229,0.9),rgba(167,243,208,0.9));border-radius:10px;display:none;box-shadow:inset 0 2px 4px rgba(16,185,129,0.15),0 2px 4px rgba(16,185,129,0.1),0 1px 0 rgba(255,255,255,0.8);border:1px solid rgba(16,185,129,0.2)}
+[data-theme="dark"] .success-msg{background:linear-gradient(145deg,rgba(6,78,59,0.6),rgba(4,120,87,0.5));color:#6ee7b7;border-color:#10b981}
+.success-msg.show{display:block}
+.force-change-page{max-width:520px;margin:0 auto;text-align:center}
+.warning-icon{font-size:4.5rem;margin-bottom:20px;color:var(--warning);animation:bounce 1s infinite;filter:drop-shadow(0 8px 16px rgba(245,158,11,0.4))}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.warning-title{color:var(--danger);font-size:1.6rem;margin-bottom:12px;font-weight:800;text-shadow:0 2px 4px rgba(239,68,68,0.2)}
+.warning-text{color:var(--gray-600);margin-bottom:30px;font-size:0.95rem;line-height:1.7}
+[data-theme="dark"] .warning-text{color:var(--gray-300)}
+.force-form{margin-top:25px;text-align:right}
+.password-strength{margin-top:8px;font-size:0.8rem;font-weight:600;display:flex;align-items:center;gap:8px}
+[data-theme="dark"] .password-strength{color:var(--gray-200)}
+.strength-bar{flex:1;height:6px;background:linear-gradient(145deg,#e2e8f0,#cbd5e1);border-radius:3px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,0.15),0 1px 0 rgba(255,255,255,0.8)}
+.strength-bar-fill{height:100%;transition:var(--transition);border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.4),inset 0 -1px 2px rgba(0,0,0,0.2)}
+.strength-weak{color:var(--danger)}.strength-weak .strength-bar-fill{background:linear-gradient(180deg,#f87171,#ef4444,#dc2626);width:33%}
+.strength-medium{color:var(--warning)}.strength-medium .strength-bar-fill{background:linear-gradient(180deg,#fbbf24,#f59e0b,#d97706);width:66%}
+.strength-strong{color:var(--success)}.strength-strong .strength-bar-fill{background:linear-gradient(180deg,#34d399,#10b981,#059669);width:100%}
+.navbar{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(145deg,rgba(255,255,255,0.98),rgba(248,250,252,0.95));backdrop-filter:blur(10px);padding:18px 30px;border-radius:20px;margin-bottom:24px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 8px 20px rgba(79,70,229,0.15),0 15px 30px rgba(0,0,0,0.1);border-top:1px solid rgba(255,255,255,0.9);border-bottom:1px solid rgba(99,102,241,0.15);transition:background 0.3s ease}
+[data-theme="dark"] .navbar{background:linear-gradient(145deg,rgba(30,41,59,0.98),rgba(51,65,85,0.95))}
+.navbar h2{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800;font-size:1.3rem;display:flex;align-items:center;gap:10px}
+.navbar-actions{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+.logout-btn{background:linear-gradient(180deg,#f87171 0%,#ef4444 50%,#dc2626 100%)!important;padding:10px 24px;width:auto;display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 4px 0 #991b1b,0 6px 12px rgba(220,38,38,0.4),0 10px 20px rgba(0,0,0,0.15)!important;border-bottom:1px solid rgba(0,0,0,0.3)}
+.logout-btn:hover{box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 6px 0 #991b1b,0 10px 20px rgba(220,38,38,0.5),0 15px 30px rgba(0,0,0,0.2)!important}
+.logout-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #991b1b,0 2px 4px rgba(220,38,38,0.3)!important}
+.welcome-banner{background:linear-gradient(180deg,#818cf8 0%,#6366f1 40%,#4f46e5 100%);color:white;padding:20px 30px;border-radius:20px;margin-bottom:24px;text-align:center;font-size:1.3rem;font-weight:700;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,0.4) inset,0 -3px 6px rgba(0,0,0,0.25) inset,0 6px 0 #3730a3,0 12px 24px rgba(79,70,229,0.5),0 20px 40px rgba(0,0,0,0.2);text-shadow:0 2px 4px rgba(0,0,0,0.3);border-top:1px solid rgba(255,255,255,0.3);border-bottom:1px solid rgba(0,0,0,0.2);transition:background 0.3s ease}
+[data-theme="dark"] .welcome-banner{background:linear-gradient(180deg,#334155 0%,#475569 40%,#64748b 100%)}
+.welcome-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,0.2) 0%,transparent 100%);pointer-events:none}
+.admin-panel,.member-panel,.meetings-panel{background:linear-gradient(145deg,rgba(255,255,255,0.99),rgba(248,250,252,0.98));backdrop-filter:blur(10px);border-radius:var(--radius-lg);padding:30px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.04) inset,0 15px 30px rgba(79,70,229,0.15),0 25px 50px rgba(0,0,0,0.12);border-top:1px solid rgba(255,255,255,0.9);border-bottom:1px solid rgba(99,102,241,0.15);transition:background 0.3s ease}
+[data-theme="dark"] .admin-panel,[data-theme="dark"] .member-panel,[data-theme="dark"] .meetings-panel{background:linear-gradient(145deg,rgba(30,41,59,0.99),rgba(51,65,85,0.98))}
+.member-list{margin-top:25px;overflow-x:auto;border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,0.8) inset,0 8px 20px rgba(0,0,0,0.1),0 15px 30px rgba(79,70,229,0.1);border:1px solid var(--gray-200)}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{padding:14px 12px;text-align:right;vertical-align:middle}
+th{background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);font-weight:700;color:var(--gray-700);font-size:0.85rem;border-bottom:2px solid var(--gray-200);position:sticky;top:0;z-index:10;box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 -2px 4px rgba(0,0,0,0.08) inset,0 2px 4px rgba(0,0,0,0.08);text-shadow:0 1px 0 rgba(255,255,255,0.8)}
+[data-theme="dark"] th{background:linear-gradient(180deg,#334155 0%,#475569 100%);color:var(--gray-100)}
+th:first-child{border-top-right-radius:12px}th:last-child{border-top-left-radius:12px}
+td{font-size:0.85rem;color:var(--gray-700);border-bottom:1px solid var(--gray-100)}
+[data-theme="dark"] td{color:var(--gray-200)}
+tbody tr{transition:var(--transition)}
+tbody tr{background:linear-gradient(180deg,#ffffff 0%,#fafbfc 100%)}
+[data-theme="dark"] tbody tr{background:linear-gradient(180deg,#1e293b 0%,#334155 100%)}
+tbody tr:hover{background:linear-gradient(180deg,rgba(238,242,255,1),rgba(224,231,255,1));transform:scale(1.005);box-shadow:0 2px 8px rgba(99,102,241,0.15)}
+[data-theme="dark"] tbody tr:hover{background:linear-gradient(180deg,rgba(51,65,85,1),rgba(71,85,105,1))}
+tbody tr:last-child td{border-bottom:none}
+.transaction-table{margin-top:20px;max-height:500px;overflow:auto;border-radius:16px;border:1px solid var(--gray-200);box-shadow:inset 0 2px 6px rgba(0,0,0,0.06),inset 0 -1px 2px rgba(255,255,255,0.5),0 4px 12px rgba(0,0,0,0.06)}
+.hidden{display:none!important}
+.section-title{font-size:1.2rem;font-weight:700;color:var(--gray-800);margin:25px 0 15px;display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--gray-100);text-shadow:0 1px 0 rgba(255,255,255,0.8);box-shadow:0 1px 0 rgba(255,255,255,0.8)}
+.section-title i{color:var(--primary);font-size:1.3rem;filter:drop-shadow(0 2px 4px rgba(99,102,241,0.3))}
+[data-theme="dark"] .section-title{color:var(--gray-100);border-bottom-color:var(--gray-700);text-shadow:none}
+.user-info-card{background:linear-gradient(145deg,#f8fafc,rgba(238,242,255,0.5));padding:20px;border-radius:20px;margin-bottom:25px;display:flex;flex-wrap:wrap;gap:15px;justify-content:space-between;align-items:center;border:1px solid var(--gray-200);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 -2px 4px rgba(99,102,241,0.05) inset,0 4px 12px rgba(0,0,0,0.05),0 8px 20px rgba(79,70,229,0.08)}
+.user-info-item{display:flex;align-items:center;gap:12px;background:linear-gradient(145deg,#ffffff,#f8fafc);padding:12px 20px;border-radius:40px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.04) inset,0 4px 10px rgba(0,0,0,0.06),0 8px 16px rgba(0,0,0,0.04);border-top:1px solid rgba(255,255,255,0.9);border-bottom:1px solid rgba(0,0,0,0.05)}
+.user-info-item label{font-weight:700;color:var(--gray-700);text-shadow:0 1px 0 rgba(255,255,255,0.8)}
+.user-info-item span{color:var(--primary);font-weight:600}
+[data-theme="dark"] .user-info-card{background:linear-gradient(145deg,rgba(30,41,59,0.8),rgba(51,65,85,0.7));border-color:var(--gray-700)}
+[data-theme="dark"] .user-info-item{background:linear-gradient(145deg,#334155,#475569);border-color:var(--gray-600)}
+[data-theme="dark"] .user-info-item label{color:var(--gray-200);text-shadow:none}
+[data-theme="dark"] .user-info-item span{color:var(--primary-light)}
+.badge{background:linear-gradient(180deg,#818cf8 0%,#6366f1 50%,#4f46e5 100%);color:white;padding:4px 12px;border-radius:20px;font-size:0.8rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 2px 0 #3730a3,0 3px 6px rgba(79,70,229,0.35);text-shadow:0 1px 1px rgba(0,0,0,0.2);border-top:1px solid rgba(255,255,255,0.3);border-bottom:1px solid rgba(0,0,0,0.2)}
+.badge.success{background:linear-gradient(180deg,#34d399 0%,#10b981 50%,#059669 100%);box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 2px 0 #065f46,0 3px 6px rgba(16,185,129,0.35)}
+.badge.warning{background:linear-gradient(180deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 2px 0 #92400e,0 3px 6px rgba(217,119,6,0.35)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--gray-500)}
+.empty-state i{font-size:4rem;margin-bottom:15px;color:var(--gray-300);filter:drop-shadow(0 4px 8px rgba(0,0,0,0.1))}
+[data-theme="dark"] .empty-state{color:var(--gray-400)}
+[data-theme="dark"] .empty-state i{color:var(--gray-500)}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.7);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-content{background:linear-gradient(145deg,#ffffff,#f8fafc);border-radius:var(--radius-lg);max-width:95%;width:95vw;max-height:85vh;overflow:auto;padding:30px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 25px 50px rgba(0,0,0,0.4),0 50px 100px rgba(79,70,229,0.3);border-top:1px solid rgba(255,255,255,0.9);border-bottom:1px solid rgba(99,102,241,0.2)}
+[data-theme="dark"] .modal-content{background:linear-gradient(145deg,#1e293b,#334155);color:var(--gray-200)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:15px;border-bottom:2px solid var(--gray-100);box-shadow:0 1px 0 rgba(255,255,255,0.8)}
+[data-theme="dark"] .modal-header{border-bottom-color:var(--gray-700)}
+.modal-header h3{background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:1.4rem;font-weight:800;display:flex;align-items:center;gap:10px}
+.close-btn{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#f1f5f9,#e2e8f0);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--gray-600);font-size:1.2rem;transition:var(--transition);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 -2px 4px rgba(0,0,0,0.08) inset,0 3px 6px rgba(0,0,0,0.1);border-top:1px solid rgba(255,255,255,0.9);border-bottom:1px solid rgba(0,0,0,0.08)}
+.close-btn:hover{background:linear-gradient(180deg,#f87171,#ef4444,#dc2626);color:white;transform:rotate(90deg);box-shadow:0 1px 0 rgba(255,255,255,0.4) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 3px 0 #991b1b,0 5px 10px rgba(220,38,38,0.4)}
+.toast{position:fixed;top:30px;left:50%;transform:translateX(-50%);background:linear-gradient(145deg,#ffffff,#f8fafc);padding:16px 24px;border-radius:14px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 10px 25px rgba(0,0,0,0.2),0 20px 40px rgba(16,185,129,0.25);z-index:2000;display:flex;align-items:center;gap:12px;font-weight:600;border-right:4px solid var(--success);max-width:90%;border-top:1px solid rgba(255,255,255,0.9);border-bottom:1px solid rgba(16,185,129,0.2);color:var(--gray-800)}
+[data-theme="dark"] .toast{background:linear-gradient(145deg,#1e293b,#334155);color:var(--gray-100);border-color:var(--gray-700)}
+.toast.error{border-right-color:var(--danger)}
+.toast.warning{border-right-color:var(--warning)}
+.msg-composer{background:linear-gradient(145deg,rgba(255,255,255,0.95),rgba(248,250,252,0.9));border-radius:20px;padding:25px;margin-bottom:25px;border:1px solid rgba(255,255,255,0.8);box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 8px 20px rgba(99,102,241,0.1),0 15px 30px rgba(0,0,0,0.05);position:relative;overflow:hidden}
+[data-theme="dark"] .msg-composer{background:linear-gradient(145deg,rgba(30,41,59,0.95),rgba(51,65,85,0.9));border-color:var(--gray-700)}
+.msg-composer::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--secondary))}
+.msg-composer h3{font-size:1.1rem;color:var(--gray-800);margin-bottom:15px;display:flex;align-items:center;gap:10px}
+[data-theme="dark"] .msg-composer h3{color:var(--gray-100)}
+.msg-composer h3 i{color:var(--primary)}
+.msg-textarea{width:100%;padding:15px;border-radius:14px;border:2px solid var(--gray-200);background:linear-gradient(145deg,#ffffff,#f8fafc);box-shadow:inset 0 2px 4px rgba(0,0,0,0.05),0 1px 0 rgba(255,255,255,0.9);font-family:'Vazirmatn',sans-serif;font-size:0.95rem;resize:vertical;min-height:90px;transition:var(--transition);color:var(--gray-800)}
+[data-theme="dark"] .msg-textarea{background:linear-gradient(145deg,#1e293b,#334155);color:var(--gray-100);border-color:var(--gray-600)}
+.msg-textarea:focus{outline:none;border-color:var(--primary);box-shadow:inset 0 2px 4px rgba(99,102,241,0.1),0 0 0 4px rgba(99,102,241,0.1)}
+.inbox-list{display:flex;flex-direction:column;gap:15px;margin-top:20px}
+.inbox-item{background:linear-gradient(145deg,#ffffff,#f8fafc);border-radius:16px;padding:20px;border:1px solid var(--gray-200);box-shadow:0 4px 10px rgba(0,0,0,0.04),0 1px 0 rgba(255,255,255,0.9) inset;transition:var(--transition)}
+[data-theme="dark"] .inbox-item{background:linear-gradient(145deg,#1e293b,#334155);border-color:var(--gray-700)}
+.inbox-item:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(99,102,241,0.1),0 1px 0 rgba(255,255,255,0.9) inset}
+.inbox-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--gray-200)}
+.inbox-sender{font-weight:700;color:var(--primary);display:flex;align-items:center;gap:8px}
+.inbox-date{font-size:0.8rem;color:var(--gray-500);background:var(--gray-100);padding:4px 10px;border-radius:20px}
+[data-theme="dark"] .inbox-date{color:var(--gray-300);background:var(--gray-700)}
+.inbox-text{color:var(--gray-700);line-height:1.8;font-size:0.95rem;margin-bottom:15px;white-space:pre-wrap}
+[data-theme="dark"] .inbox-text{color:var(--gray-200)}
+.inbox-reply-box{margin-top:15px;padding-top:15px;border-top:1px solid var(--gray-100);display:none}
+[data-theme="dark"] .inbox-reply-box{border-top-color:var(--gray-700)}
+.inbox-reply-box.active{display:block;animation:slideDown 0.3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.message-boxes-container{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:25px}
+.message-box{background:linear-gradient(145deg,#ffffff,#f8fafc);border-radius:16px;padding:15px;border:1px solid var(--gray-200);box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.04) inset,0 4px 10px rgba(0,0,0,0.06);max-height:320px;overflow-y:auto}
+[data-theme="dark"] .message-box{background:linear-gradient(145deg,#1e293b,#334155);border-color:var(--gray-700)}
+.message-box h4{font-size:0.95rem;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--gray-100);display:flex;align-items:center;gap:8px;color:var(--gray-800);position:sticky;top:0;background:linear-gradient(145deg,#ffffff,#f8fafc);z-index:1}
+[data-theme="dark"] .message-box h4{color:var(--gray-100);background:linear-gradient(145deg,#1e293b,#334155);border-bottom-color:var(--gray-700)}
+.message-box h4 i{color:var(--primary)}
+.message-box .msg-item{padding:8px 10px;margin-bottom:8px;background:linear-gradient(145deg,#f8fafc,#f1f5f9);border-radius:10px;font-size:0.85rem;border-right:3px solid var(--primary);position:relative}
+[data-theme="dark"] .message-box .msg-item{background:linear-gradient(145deg,#334155,#475569);border-right-color:var(--primary-light)}
+.message-box .msg-item .msg-sender{font-weight:700;color:var(--primary);font-size:0.8rem;display:flex;align-items:center;gap:5px}
+[data-theme="dark"] .message-box .msg-item .msg-sender{color:var(--primary-light)}
+.message-box .msg-item .msg-text{color:var(--gray-700);margin-top:4px;line-height:1.5}
+[data-theme="dark"] .message-box .msg-item .msg-text{color:var(--gray-200)}
+.message-box .msg-item .msg-date{font-size:0.7rem;color:var(--gray-500);margin-top:4px;display:flex;align-items:center;gap:4px}
+[data-theme="dark"] .message-box .msg-item .msg-date{color:var(--gray-400)}
+.warning-box{background:linear-gradient(145deg,rgba(254,226,226,0.8),rgba(254,202,202,0.6));border-right:4px solid var(--danger);border-radius:16px;padding:20px;margin-bottom:25px;box-shadow:0 1px 0 rgba(255,255,255,0.8) inset,0 -2px 4px rgba(239,68,68,0.08) inset,0 4px 12px rgba(239,68,68,0.15)}
+[data-theme="dark"] .warning-box{background:linear-gradient(145deg,rgba(127,29,29,0.4),rgba(153,27,27,0.3));border-right-color:#f87171}
+.warning-box h4{color:var(--danger);font-size:1.1rem;margin-bottom:12px;display:flex;align-items:center;gap:8px;font-weight:700}
+[data-theme="dark"] .warning-box h4{color:#fca5a5}
+.warning-item{padding:10px 14px;margin-bottom:8px;background:rgba(255,255,255,0.8);border-radius:10px;font-size:0.95rem;color:var(--gray-700);display:flex;align-items:center;gap:10px;border-right:3px solid var(--warning)}
+[data-theme="dark"] .warning-item{color:var(--gray-200);background:rgba(30,41,59,0.8);border-right-color:var(--warning)}
+.warning-item i{color:var(--danger)}
+[data-theme="dark"] .warning-item i{color:#fca5a5}
+.warning-item:last-child{margin-bottom:0}
+.last-transaction-box{background:linear-gradient(145deg,#f0f9ff,#e0f2fe);border:2px solid #7dd3fc;border-radius:16px;padding:20px;margin-bottom:25px;box-shadow:0 1px 0 rgba(255,255,255,0.8) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 4px 12px rgba(59,130,246,0.15)}
+[data-theme="dark"] .last-transaction-box{background:linear-gradient(145deg,rgba(14,116,144,0.2),rgba(3,105,161,0.15));border-color:#0284c7}
+.last-transaction-box h4{color:#0369a1;font-size:1.1rem;margin-bottom:15px;display:flex;align-items:center;gap:8px;font-weight:700}
+[data-theme="dark"] .last-transaction-box h4{color:#7dd3fc}
+.last-transaction-row{display:flex;flex-wrap:wrap;gap:10px;overflow-x:auto;padding-bottom:5px}
+.last-transaction-item{background:rgba(255,255,255,0.9);padding:10px 14px;border-radius:10px;border-right:3px solid #38bdf8;min-width:120px;flex-shrink:0}
+[data-theme="dark"] .last-transaction-item{background:rgba(30,41,59,0.8);border-right-color:#0ea5e9}
+.last-transaction-item .lt-label{font-size:0.75rem;color:var(--gray-600);margin-bottom:4px;font-weight:600}
+[data-theme="dark"] .last-transaction-item .lt-label{color:var(--gray-300)}
+.last-transaction-item .lt-value{font-size:0.9rem;color:var(--gray-800);font-weight:700}
+[data-theme="dark"] .last-transaction-item .lt-value{color:var(--gray-100)}
+.last-login-box{background:linear-gradient(145deg,#f0fdf4,#dcfce7);border:2px solid #86efac;border-radius:16px;padding:20px;margin-bottom:25px;box-shadow:0 1px 0 rgba(255,255,255,0.8) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 4px 12px rgba(16,185,129,0.15)}
+[data-theme="dark"] .last-login-box{background:linear-gradient(145deg,rgba(6,78,59,0.2),rgba(4,120,87,0.15));border-color:#059669}
+.last-login-box h4{color:#047857;font-size:1.1rem;margin-bottom:15px;display:flex;align-items:center;gap:8px;font-weight:700}
+[data-theme="dark"] .last-login-box h4{color:#6ee7b7}
+.last-login-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.last-login-item{background:rgba(255,255,255,0.9);padding:10px;border-radius:10px;border-right:3px solid #10b981;font-size:0.85rem}
+[data-theme="dark"] .last-login-item{background:rgba(30,41,59,0.8);border-right-color:#10b981}
+.last-login-item .name{font-weight:700;color:var(--gray-800);margin-bottom:4px}
+[data-theme="dark"] .last-login-item .name{color:var(--gray-100)}
+.last-login-item .time{color:var(--gray-600);font-size:0.8rem}
+[data-theme="dark"] .last-login-item .time{color:var(--gray-400)}
+.members-search-bar{display:flex;gap:12px;margin-bottom:20px;align-items:center;flex-wrap:wrap;background:linear-gradient(145deg,rgba(248,250,252,0.95),rgba(241,245,249,0.9));padding:15px 20px;border-radius:16px;border:1px solid var(--gray-200);box-shadow:0 1px 0 rgba(255,255,255,0.9) inset,0 4px 12px rgba(0,0,0,0.05)}
+[data-theme="dark"] .members-search-bar{background:linear-gradient(145deg,rgba(30,41,59,0.95),rgba(51,65,85,0.9));border-color:var(--gray-700)}
+.members-search-bar .search-input-wrap{flex:1;min-width:250px;position:relative}
+.members-search-bar input{width:100%;padding:10px 40px 10px 14px;border:2px solid var(--gray-200);border-radius:12px;font-size:0.95rem;background:linear-gradient(145deg,#ffffff,#f8fafc);color:var(--gray-800);transition:var(--transition);box-shadow:inset 0 2px 4px rgba(0,0,0,0.04)}
+[data-theme="dark"] .members-search-bar input{background:linear-gradient(145deg,#1e293b,#334155);color:var(--gray-100);border-color:var(--gray-600)}
+.members-search-bar input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,0.15)}
+.members-search-bar .search-icon{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--primary);pointer-events:none}
+.members-search-bar .search-count{font-size:0.85rem;color:var(--gray-600);font-weight:600;padding:6px 12px;background:rgba(99,102,241,0.1);border-radius:20px;white-space:nowrap}
+[data-theme="dark"] .members-search-bar .search-count{color:var(--gray-300);background:rgba(165,180,252,0.15)}
+.meetings-header{background:linear-gradient(135deg,#8b5cf6 0%,#6366f1 50%,#4f46e5 100%);color:white;padding:30px;border-radius:20px;margin-bottom:25px;text-align:center;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,0.4) inset,0 -3px 6px rgba(0,0,0,0.25) inset,0 6px 0 #3730a3,0 12px 24px rgba(79,70,229,0.5),0 20px 40px rgba(0,0,0,0.2)}
+[data-theme="dark"] .meetings-header{background:linear-gradient(135deg,#4c1d95 0%,#5b21b6 50%,#6d28d9 100%)}
+.meetings-header::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,0.2) 0%,transparent 100%);pointer-events:none}
+.meetings-header h2{font-size:1.8rem;font-weight:800;margin-bottom:8px;text-shadow:0 2px 4px rgba(0,0,0,0.3);position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:12px}
+.meetings-header p{font-size:1rem;opacity:0.95;position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,0.2)}
+.meetings-nav{display:flex;gap:10px;justify-content:center;margin-top:15px;position:relative;z-index:1;flex-wrap:wrap}
+.meetings-nav-btn{padding:10px 20px;background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.3);border-radius:12px;cursor:pointer;font-weight:700;font-size:0.9rem;transition:var(--transition);display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(10px)}
+.meetings-nav-btn:hover{background:rgba(255,255,255,0.3);transform:translateY(-2px)}
+.meetings-nav-btn.active{background:white;color:var(--primary);border-color:white}
+.meetings-section{background:linear-gradient(145deg,rgba(255,255,255,0.95),rgba(248,250,252,0.9));border-radius:20px;padding:25px;margin-bottom:20px;border:1px solid var(--gray-200);box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 8px 20px rgba(139,92,246,0.1),0 15px 30px rgba(0,0,0,0.05)}
+[data-theme="dark"] .meetings-section{background:linear-gradient(145deg,rgba(30,41,59,0.95),rgba(51,65,85,0.9));border-color:var(--gray-700)}
+.meetings-section h3{font-size:1.2rem;color:var(--gray-800);margin-bottom:18px;display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:2px solid var(--gray-100)}
+[data-theme="dark"] .meetings-section h3{color:var(--gray-100);border-bottom-color:var(--gray-700)}
+.meetings-section h3 i{color:var(--secondary);font-size:1.3rem}
+.meeting-card{background:linear-gradient(145deg,#ffffff,#f8fafc);border-radius:16px;padding:20px;margin-bottom:15px;border:1px solid var(--gray-200);box-shadow:0 4px 10px rgba(0,0,0,0.04),0 1px 0 rgba(255,255,255,0.9) inset;transition:var(--transition);border-right:4px solid var(--secondary)}
+[data-theme="dark"] .meeting-card{background:linear-gradient(145deg,#1e293b,#334155);border-color:var(--gray-700)}
+.meeting-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(139,92,246,0.15),0 1px 0 rgba(255,255,255,0.9) inset}
+.meeting-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px}
+.meeting-card-title{font-size:1.1rem;font-weight:700;color:var(--gray-800);display:flex;align-items:center;gap:8px}
+[data-theme="dark"] .meeting-card-title{color:var(--gray-100)}
+.meeting-card-date{font-size:0.85rem;color:var(--gray-600);background:var(--gray-100);padding:5px 12px;border-radius:20px;display:inline-flex;align-items:center;gap:5px}
+[data-theme="dark"] .meeting-card-date{color:var(--gray-300);background:var(--gray-700)}
+.meeting-card-body{color:var(--gray-700);line-height:1.8;font-size:0.95rem}
+[data-theme="dark"] .meeting-card-body{color:var(--gray-200)}
+.meetings-empty{text-align:center;padding:50px 20px;color:var(--gray-500)}
+.meetings-empty i{font-size:4rem;margin-bottom:15px;color:var(--gray-300);filter:drop-shadow(0 4px 8px rgba(0,0,0,0.1))}
+[data-theme="dark"] .meetings-empty i{color:var(--gray-600)}
+[data-theme="dark"] .meetings-empty{color:var(--gray-400)}
+.back-to-panel-btn{background:linear-gradient(180deg,#f87171 0%,#ef4444 50%,#dc2626 100%)!important;color:white!important;padding:10px 24px;width:auto;display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 4px 0 #991b1b,0 6px 12px rgba(220,38,38,0.4),0 10px 20px rgba(0,0,0,0.15)!important;border-bottom:1px solid rgba(0,0,0,0.3)}
+.meetings-access-denied{background:linear-gradient(145deg,rgba(254,226,226,0.9),rgba(254,202,202,0.8));border:2px solid var(--danger);border-radius:20px;padding:40px;text-align:center;margin:30px 0}
+[data-theme="dark"] .meetings-access-denied{background:linear-gradient(145deg,rgba(127,29,29,0.4),rgba(153,27,27,0.3));border-color:#f87171}
+.meetings-access-denied i{font-size:4rem;color:var(--danger);margin-bottom:20px;filter:drop-shadow(0 8px 16px rgba(239,68,68,0.4))}
+.meetings-access-denied h3{color:var(--danger);font-size:1.5rem;margin-bottom:15px;font-weight:800}
+.meetings-access-denied p{color:var(--gray-700);font-size:1rem;line-height:1.8;margin-bottom:20px}
+[data-theme="dark"] .meetings-access-denied p{color:var(--gray-200)}
+.meeting-btn{background:linear-gradient(180deg,#a78bfa 0%,#8b5cf6 50%,#7c3aed 100%)!important;color:white!important;padding:12px 24px;width:auto;display:inline-flex;align-items:center;gap:8px;font-size:0.95rem;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 4px 0 #5b21b6,0 6px 12px rgba(124,58,237,0.4),0 10px 20px rgba(0,0,0,0.15)!important;border-bottom:1px solid rgba(0,0,0,0.3)}
+.meeting-btn:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 6px 0 #5b21b6,0 10px 20px rgba(124,58,237,0.5),0 15px 30px rgba(0,0,0,0.2)!important}
+.council-badge{background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);color:white;padding:4px 12px;border-radius:20px;font-size:0.75rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(245,158,11,0.3);text-shadow:0 1px 2px rgba(0,0,0,0.2);margin-right:8px}
+.council-reply-badge{background:linear-gradient(135deg,#60a5fa 0%,#3b82f6 50%,#2563eb 100%);color:white;padding:3px 10px;border-radius:15px;font-size:0.7rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;margin-right:6px;box-shadow:0 2px 4px rgba(59,130,246,0.3)}
+.council-header{background:linear-gradient(135deg,#f59e0b 0%,#d97706 50%,#b45309 100%);color:white;padding:25px;border-radius:20px;margin-bottom:20px;text-align:center;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,0.4) inset,0 -3px 6px rgba(0,0,0,0.25) inset,0 6px 0 #92400e,0 12px 24px rgba(217,119,6,0.4),0 20px 40px rgba(0,0,0,0.2)}
+[data-theme="dark"] .council-header{background:linear-gradient(135deg,#78350f 0%,#92400e 50%,#b45309 100%)}
+.council-header::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,0.2) 0%,transparent 100%);pointer-events:none}
+.council-header h3{font-size:1.4rem;font-weight:800;margin-bottom:6px;text-shadow:0 2px 4px rgba(0,0,0,0.3);position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px}
+.council-header p{font-size:0.95rem;opacity:0.95;position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,0.2)}
+.council-section{background:linear-gradient(145deg,rgba(254,243,199,0.3),rgba(253,230,138,0.2));border:1px solid #fbbf24;border-radius:20px;padding:25px;margin-bottom:20px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 8px 20px rgba(245,158,11,0.1),0 15px 30px rgba(0,0,0,0.05)}
+[data-theme="dark"] .council-section{background:linear-gradient(145deg,rgba(120,53,15,0.3),rgba(146,64,14,0.2));border-color:#b45309}
+.council-section h3{font-size:1.2rem;color:var(--gray-800);margin-bottom:18px;display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:2px solid #fde68a}
+[data-theme="dark"] .council-section h3{color:var(--gray-100);border-bottom-color:#92400e}
+.council-section h3 i{color:#d97706;font-size:1.3rem}
+.council-upload-area{background:linear-gradient(145deg,#ffffff,#fffbeb);border:2px dashed #fbbf24;border-radius:16px;padding:30px;text-align:center;transition:var(--transition);cursor:pointer}
+[data-theme="dark"] .council-upload-area{background:linear-gradient(145deg,#1e293b,#334155);border-color:#b45309}
+.council-upload-area:hover{border-color:#d97706;background:linear-gradient(145deg,#fffbeb,#fef3c7);transform:translateY(-2px)}
+[data-theme="dark"] .council-upload-area:hover{background:linear-gradient(145deg,#334155,#475569)}
+.council-upload-area i{font-size:3rem;color:#d97706;margin-bottom:12px;filter:drop-shadow(0 4px 8px rgba(217,119,6,0.3))}
+.council-upload-area p{color:var(--gray-700);font-size:0.95rem;margin-bottom:8px;font-weight:600}
+[data-theme="dark"] .council-upload-area p{color:var(--gray-200)}
+.council-upload-area small{color:var(--gray-500);font-size:0.8rem}
+[data-theme="dark"] .council-upload-area small{color:var(--gray-400)}
+.council-file-item{background:linear-gradient(145deg,#ffffff,#fffbeb);border-radius:14px;padding:15px;margin-bottom:12px;border:1px solid #fde68a;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 2px 6px rgba(245,158,11,0.08)}
+[data-theme="dark"] .council-file-item{background:linear-gradient(145deg,#1e293b,#334155);border-color:#92400e}
+.council-file-info{flex:1;min-width:200px;display:flex;align-items:center;gap:12px}
+.council-file-icon{width:44px;height:44px;background:linear-gradient(135deg,#fbbf24,#d97706);border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;box-shadow:0 2px 6px rgba(217,119,6,0.3)}
+.council-file-details{flex:1}
+.council-file-name{font-weight:700;color:var(--gray-800);font-size:0.95rem;margin-bottom:3px}
+[data-theme="dark"] .council-file-name{color:var(--gray-100)}
+.council-file-meta{font-size:0.8rem;color:var(--gray-500);display:flex;gap:12px;flex-wrap:wrap}
+[data-theme="dark"] .council-file-meta{color:var(--gray-400)}
+.council-file-actions{display:flex;gap:6px;flex-wrap:wrap}
+.council-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:15px}
+.council-stat-item{background:linear-gradient(145deg,#fef3c7,#fde68a);padding:15px;border-radius:12px;text-align:center;border:1px solid #fcd34d}
+[data-theme="dark"] .council-stat-item{background:linear-gradient(145deg,rgba(120,53,15,0.4),rgba(146,64,14,0.3));border-color:#92400e}
+.council-stat-item .stat-value{font-size:1.4rem;font-weight:800;color:#92400e;margin-bottom:4px}
+[data-theme="dark"] .council-stat-item .stat-value{color:#fbbf24}
+.council-stat-item .stat-label{font-size:0.8rem;color:var(--gray-700);font-weight:600}
+[data-theme="dark"] .council-stat-item .stat-label{color:var(--gray-300)}
+.council-message-item{background:linear-gradient(145deg,#ffffff,#f8fafc);border-radius:14px;padding:15px;margin-bottom:10px;border:1px solid var(--gray-200);border-right:4px solid var(--warning);box-shadow:0 2px 6px rgba(0,0,0,0.04)}
+[data-theme="dark"] .council-message-item{background:linear-gradient(145deg,#1e293b,#334155);border-color:var(--gray-700)}
+.council-message-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+.council-message-sender{font-weight:700;color:var(--warning);display:flex;align-items:center;gap:6px;font-size:0.9rem;flex-wrap:wrap}
+.council-message-date{font-size:0.75rem;color:var(--gray-500);background:var(--gray-100);padding:3px 10px;border-radius:20px}
+[data-theme="dark"] .council-message-date{color:var(--gray-300);background:var(--gray-700)}
+.council-message-text{color:var(--gray-700);line-height:1.7;font-size:0.9rem}
+[data-theme="dark"] .council-message-text{color:var(--gray-200)}
+.datetime-display{display:flex;align-items:center;gap:15px;background:linear-gradient(145deg,#dbeafe,#bfdbfe);padding:8px 16px;border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 2px 6px rgba(59,130,246,0.2);border:1px solid #93c5fd;font-size:0.9rem;color:#1e40af;font-weight:800}
+.datetime-display .date-item{display:flex;align-items:center;gap:5px;font-weight:800}
+.datetime-display .date-item i{color:#2563eb;font-size:1rem}
+.datetime-display .separator{color:#3b82f6;margin:0 5px;font-weight:800}
+.coin-display{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#fef3c7 0%,#fde68a 50%,#fcd34d 100%);padding:8px 16px;border-radius:20px;font-weight:800;color:#92400e;box-shadow:0 1px 0 rgba(255,255,255,0.4) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 3px 0 #92400e,0 5px 10px rgba(245,158,11,0.4);border-top:1px solid rgba(255,255,255,0.4);border-bottom:1px solid rgba(0,0,0,0.2);font-size:0.95rem;text-shadow:0 1px 2px rgba(0,0,0,0.3)}
+.coin-icon{width:24px;height:24px;background:radial-gradient(circle at 30% 30%, #fcd34d, #d97706);border-radius:50%;border:2px solid #b45309;box-shadow:inset 0 2px 4px rgba(255,255,255,0.5), 0 2px 4px rgba(0,0,0,0.2)}
+.zoom-controls{display:flex;align-items:center;gap:5px;background:linear-gradient(145deg,#ffffff,#f1f5f9);padding:6px 10px;border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 2px 6px rgba(0,0,0,0.08);border:1px solid var(--gray-200)}
+.zoom-btn{width:28px;height:28px;border-radius:50%;border:none;background:linear-gradient(145deg,#818cf8,#6366f1);color:white;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);box-shadow:0 1px 0 rgba(255,255,255,0.4) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 2px 4px rgba(99,102,241,0.3)}
+.zoom-btn:hover{transform:scale(1.1)}
+.zoom-btn:active{transform:scale(0.95)}
+.zoom-level{font-size:0.85rem;font-weight:700;color:var(--gray-700);min-width:45px;text-align:center}
+[data-theme="dark"] .zoom-level{color:var(--gray-200)}
+.theme-switcher{display:flex;align-items:center;gap:5px;background:linear-gradient(145deg,#ffffff,#f1f5f9);padding:6px 10px;border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 2px 6px rgba(0,0,0,0.08);border:1px solid var(--gray-200)}
+.theme-btn{width:28px;height:28px;border-radius:50%;border:2px solid transparent;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);font-size:1rem;color:var(--gray-600)}
+.theme-btn:hover{transform:scale(1.1);background:var(--gray-100)}
+.theme-btn.active{background:var(--primary);color:white;border-color:var(--primary-dark)}
+.notification-bell{position:relative;cursor:pointer;font-size:1.4rem;color:var(--gray-600);transition:var(--transition);padding:10px;border-radius:50%;background:linear-gradient(145deg,#ffffff,#f1f5f9);box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(0,0,0,0.05) inset,0 2px 6px rgba(0,0,0,0.08);border:1px solid var(--gray-200)}
+.notification-bell:hover{color:var(--primary);transform:scale(1.1)}
+.notification-badge{position:absolute;top:-3px;right:-3px;background:linear-gradient(180deg,#f87171,#ef4444);color:white;font-size:0.7rem;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 2px 4px rgba(239,68,68,0.4);border:2px solid white}
+@keyframes bellShake{0%,100%{transform:rotate(0)}10%,30%,50%,70%,90%{transform:rotate(-15deg)}20%,40%,60%,80%{transform:rotate(15deg)}}
+.bell-shake{animation:bellShake 1s ease-in-out}
+.sms-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
+.sms-item{background:rgba(255,255,255,0.7);padding:12px;border-radius:12px;border:1px solid var(--gray-200)}
+[data-theme="dark"] .sms-item{background:rgba(30,41,59,0.7);border-color:var(--gray-700)}
+.member-messenger{background:linear-gradient(145deg,rgba(237,233,254,0.5),rgba(255,255,255,0.95));border-radius:20px;padding:20px;margin-bottom:20px;border:1px solid rgba(139,92,246,0.3);box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 -2px 4px rgba(139,92,246,0.05) inset,0 4px 12px rgba(139,92,246,0.1)}
+[data-theme="dark"] .member-messenger{background:linear-gradient(145deg,rgba(76,29,149,0.2),rgba(91,33,182,0.15));border-color:rgba(139,92,246,0.4)}
+.member-messenger h3{font-size:1rem;color:var(--gray-800);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+[data-theme="dark"] .member-messenger h3{color:var(--gray-100)}
+.member-messenger h3 i{color:var(--secondary)}
+.messenger-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.messenger-row .input-group{margin-bottom:0;flex:1;min-width:200px}
+.messenger-row .input-group input,.messenger-row .input-group textarea{min-height:auto}
+.logo-management-section{background:linear-gradient(145deg,rgba(255,255,255,0.95),rgba(248,250,252,0.9));border-radius:20px;padding:25px;margin-bottom:25px;border:2px solid var(--gray-200);box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 8px 20px rgba(99,102,241,0.1),0 15px 30px rgba(0,0,0,0.05)}
+[data-theme="dark"] .logo-management-section{background:linear-gradient(145deg,rgba(30,41,59,0.95),rgba(51,65,85,0.9));border-color:var(--gray-700)}
+.logo-management-section h3{font-size:1.1rem;color:var(--gray-800);margin-bottom:20px;display:flex;align-items:center;gap:10px}
+[data-theme="dark"] .logo-management-section h3{color:var(--gray-100)}
+.logo-management-section h3 i{color:var(--primary)}
+.logo-preview-container{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo-preview-box{width:80px;height:80px;border-radius:50%;overflow:hidden;border:3px solid var(--primary);box-shadow:0 4px 12px rgba(99,102,241,0.2);background:linear-gradient(145deg,#ffffff,#f1f5f9)}
+.logo-preview-box img{width:100%;height:100%;object-fit:cover}
+.logo-preview-box.no-logo{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#f1f5f9,#e2e8f0);color:var(--gray-400);font-size:2rem}
+.logo-upload-area{flex:1;min-width:250px}
+.logo-upload-area input[type="file"]{display:none}
+.logo-upload-label{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;background:linear-gradient(180deg,#34d399 0%,#10b981 50%,#059669 100%);color:white;border-radius:20px;cursor:pointer;font-weight:600;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 3px 0 #065f46,0 5px 10px rgba(16,185,129,0.4);transition:var(--transition)}
+.logo-upload-label:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 5px 0 #065f46,0 8px 16px rgba(16,185,129,0.5)}
+.logo-upload-label:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(255,255,255,0.3) inset,0 -1px 2px rgba(0,0,0,0.2) inset,0 1px 0 #065f46,0 2px 4px rgba(16,185,129,0.3)}
+.logo-actions{margin-top:15px;display:flex;gap:10px}
+
+/* ✅ استایل‌های جدید گردونه شانس */
+.coin-wheel-section{background:linear-gradient(145deg,rgba(254,243,199,0.4),rgba(253,230,138,0.3));border:2px solid #fbbf24;border-radius:20px;padding:25px;margin-top:25px;text-align:center;box-shadow:0 1px 0 rgba(255,255,255,1) inset,0 8px 20px rgba(245,158,11,0.15),0 15px 30px rgba(0,0,0,0.05)}
+[data-theme="dark"] .coin-wheel-section{background:linear-gradient(145deg,rgba(120,53,15,0.3),rgba(146,64,14,0.2));border-color:#b45309}
+.coin-wheel-section h3{font-size:1.2rem;color:var(--gray-800);margin-bottom:15px;display:flex;align-items:center;justify-content:center;gap:10px}
+[data-theme="dark"] .coin-wheel-section h3{color:var(--gray-100)}
+.coin-wheel-section h3 i{color:#d97706;font-size:1.3rem}
+.coin-wheel-container{position:relative;width:300px;height:300px;margin:0 auto 20px}
+.coin-wheel{width:100%;height:100%;border-radius:50%;position:relative;transition:transform 5s cubic-bezier(0.17,0.67,0.12,0.99);box-shadow:0 0 30px rgba(217,119,6,0.5),inset 0 0 20px rgba(255,255,255,0.3);overflow:hidden;border:4px solid #b45309}
+.coin-wheel-segment{position:absolute;width:50%;height:50%;transform-origin:100% 100%;clip-path:polygon(0 0,100% 0,100% 100%);display:flex;align-items:center;justify-content:center}
+.coin-wheel-segment .segment-label{position:absolute;top:35%;right:15%;transform:rotate(22.5deg);font-size:1.5rem;font-weight:900;color:white;text-shadow:0 2px 4px rgba(0,0,0,0.6);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.coin-wheel-segment .segment-label i{font-size:1.2rem}
+.coin-wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;background:radial-gradient(circle at 30% 30%,#fcd34d,#d97706);border-radius:50%;border:4px solid #92400e;box-shadow:0 4px 12px rgba(0,0,0,0.4),inset 0 2px 6px rgba(255,255,255,0.5);z-index:5;display:flex;align-items:center;justify-content:center;color:white;font-size:1.8rem}
+.coin-wheel-pointer{position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:35px solid #dc2626;filter:drop-shadow(0 3px 5px rgba(0,0,0,0.4));z-index:10}
+.coin-wheel-btn{background:linear-gradient(180deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%)!important;color:white!important;padding:12px 30px;font-size:1rem;border-radius:25px;box-shadow:0 1px 0 rgba(255,255,255,0.5) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 4px 0 #92400e,0 6px 12px rgba(217,119,6,0.4),0 10px 20px rgba(0,0,0,0.15)!important;border-bottom:1px solid rgba(0,0,0,0.3)}
+.coin-wheel-btn:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,0.6) inset,0 -2px 4px rgba(0,0,0,0.2) inset,0 6px 0 #92400e,0 10px 20px rgba(217,119,6,0.5),0 15px 30px rgba(0,0,0,0.2)!important}
+.coin-wheel-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
+.coin-wheel-result{margin-top:15px;font-size:1.1rem;font-weight:700;color:#92400e;min-height:30px;padding:10px;border-radius:12px;transition:all 0.3s ease}
+[data-theme="dark"] .coin-wheel-result{color:#fbbf24}
+.coin-wheel-result.winner{background:linear-gradient(135deg,rgba(251,191,36,0.2),rgba(245,158,11,0.2));border:2px solid #fbbf24;animation:pulseWinner 1s ease-in-out 3}
+@keyframes pulseWinner{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.coin-wheel-info{margin-top:10px;font-size:0.85rem;color:var(--gray-600)}
+[data-theme="dark"] .coin-wheel-info{color:var(--gray-300)}
+
+.council-excel-viewer{margin-top:20px;background:linear-gradient(145deg,rgba(255,255,255,0.95),rgba(248,250,252,0.9));border:2px solid #fbbf24;border-radius:16px;padding:20px;box-shadow:0 4px 15px rgba(245,158,11,0.15)}
+[data-theme="dark"] .council-excel-viewer{background:linear-gradient(145deg,rgba(30,41,59,0.95),rgba(51,65,85,0.9));border-color:#b45309}
+.council-excel-viewer-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;padding-bottom:12px;border-bottom:2px dashed #fbbf24;flex-wrap:wrap;gap:10px}
+[data-theme="dark"] .council-excel-viewer-header{border-bottom-color:#92400e}
+.council-excel-viewer-header h4{color:var(--gray-800);font-size:1.1rem;display:flex;align-items:center;gap:8px}
+[data-theme="dark"] .council-excel-viewer-header h4{color:var(--gray-100)}
+.council-excel-viewer-header h4 i{color:#d97706}
+.council-excel-viewer-meta{font-size:0.85rem;color:var(--gray-600);display:flex;gap:15px;flex-wrap:wrap}
+[data-theme="dark"] .council-excel-viewer-meta{color:var(--gray-400)}
+.council-excel-viewer-meta span{display:inline-flex;align-items:center;gap:5px}
+.council-excel-viewer-meta i{color:#d97706}
+.council-excel-table-container{max-height:500px;overflow:auto;border-radius:12px;border:1px solid #fde68a;background:white}
+[data-theme="dark"] .council-excel-table-container{border-color:#92400e;background:#1e293b}
+.council-excel-table{width:100%;border-collapse:collapse;font-size:0.85rem}
+.council-excel-table thead{position:sticky;top:0;z-index:2}
+.council-excel-table th{background:linear-gradient(180deg,#fbbf24 0%,#f59e0b 100%);color:white;padding:12px 10px;text-align:right;font-weight:700;border:1px solid #d97706;white-space:nowrap}
+[data-theme="dark"] .council-excel-table th{background:linear-gradient(180deg,#92400e 0%,#78350f 100%);border-color:#b45309}
+.council-excel-table td{padding:10px;border:1px solid #fde68a;color:var(--gray-700);vertical-align:middle}
+[data-theme="dark"] .council-excel-table td{border-color:#92400e;color:var(--gray-200)}
+.council-excel-table tbody tr:nth-child(even){background:rgba(254,243,199,0.3)}
+[data-theme="dark"] .council-excel-table tbody tr:nth-child(even){background:rgba(120,53,15,0.2)}
+.council-excel-table tbody tr:hover{background:rgba(251,191,36,0.15);transform:scale(1.001)}
+
+@media(max-width:768px){body{padding:10px}.login-page,.app-page,.force-change-page{padding:25px 20px}.navbar{flex-direction:column;gap:10px}.message-boxes-container{grid-template-columns:1fr}.sms-grid{grid-template-columns:repeat(2,1fr)}.meetings-header h2{font-size:1.4rem}.coin-wheel-container{width:250px;height:250px}}
+@media(max-width:480px){.sms-grid{grid-template-columns:1fr}.navbar-actions{flex-wrap:wrap;justify-content:center}.coin-wheel-container{width:220px;height:220px}}
+</style>
+</head>
+<body>
+<div class="floating-shape"></div><div class="floating-shape"></div><div class="floating-shape"></div>
+<div class="container" id="app">
+<div id="loginPage" class="login-page">
+<div class="login-header">
+<div class="logo-container" id="loginLogoContainer" style="display:none;">
+<img id="loginLogo" src="" alt="لوگو صندوق">
+</div>
+<h1>سیستم حسابداری صندوق اتحاد</h1>
+<p style="color:var(--gray-500);margin-top:10px">ورود امن با رمز اختصاصی</p>
+</div>
+<div class="login-form">
+<div class="input-group"><label><i class="fas fa-user"></i> نام کاربری</label><input type="text" id="loginUsername" placeholder="نام کاربری"></div>
+<div class="input-group"><label><i class="fas fa-lock"></i> رمز عبور</label><input type="password" id="loginPassword" placeholder="رمز عبور"></div>
+<button class="btn" id="loginBtn" type="button"><i class="fas fa-sign-in-alt"></i> ورود</button>
+<button class="btn btn-forgot" id="forgotBtn" type="button"><i class="fas fa-key"></i> رمز را فراموش کرده‌ام</button>
+<div id="loginError" class="error-msg"></div><div id="forgotSuccess" class="success-msg"></div>
+</div>
+</div>
+<div id="forceChangePage" class="force-change-page hidden">
+<div class="warning-icon"><i class="fas fa-exclamation-triangle"></i></div>
+<div class="warning-title">تغییر رمز عبور الزامی است</div>
+<div class="warning-text">به دلیل استفاده از رمز پیش‌فرض (1234)، لطفاً رمز جدید انتخاب کنید.</div>
+<div class="force-form">
+<div class="input-group"><label><i class="fas fa-key"></i> رمز عبور جدید</label><input type="password" id="newPasswordForce" oninput="updatePasswordStrength(this.value)"><div class="password-strength" id="passwordStrength"></div></div>
+<div class="input-group"><label><i class="fas fa-check-circle"></i> تکرار رمز</label><input type="password" id="confirmPasswordForce"></div>
+<button class="btn" id="changeForcedBtn" type="button"><i class="fas fa-save"></i> تغییر رمز</button>
+<div id="forceError" class="error-msg"></div>
+</div>
+</div>
+<div id="appPage" class="app-page hidden">
+<div class="welcome-banner" id="welcomeBanner">خوش آمدید</div>
+<div class="navbar">
+<h2 id="panelTitle"><i class="fas fa-tachometer-alt"></i> پنل مدیریت</h2>
+<div class="navbar-actions">
+<div class="theme-switcher">
+<button class="theme-btn" id="theme-light" type="button"><i class="fas fa-sun"></i></button>
+<button class="theme-btn" id="theme-dark" type="button"><i class="fas fa-moon"></i></button>
+<button class="theme-btn" id="theme-auto" type="button"><i class="fas fa-circle-half-stroke"></i></button>
+</div>
+<div class="zoom-controls">
+<button class="zoom-btn" id="zoomOutBtn" type="button">−</button>
+<span class="zoom-level" id="zoomLevel">100%</span>
+<button class="zoom-btn" id="zoomInBtn" type="button">+</button>
+</div>
+<div class="datetime-display">
+<div class="date-item"><i class="fas fa-calendar-day"></i><span id="currentDateShamsi"></span></div>
+<span class="separator">|</span>
+<div class="date-item"><i class="fas fa-calendar"></i><span id="currentDateMiladi"></span></div>
+<span class="separator">|</span>
+<div class="date-item"><i class="fas fa-clock"></i><span id="currentTime"></span></div>
+</div>
+<div class="coin-display" id="coinDisplay" style="display:none;"><div class="coin-icon"></div><span id="coinCount">0</span></div>
+<div class="notification-bell" id="notificationBell"><i class="fas fa-bell"></i><span class="notification-badge" id="notificationBadge" style="display:none;">0</span></div>
+<button class="btn logout-btn" id="logoutBtn" type="button"><i class="fas fa-sign-out-alt"></i> خروج</button>
+</div>
+</div>
+<div id="dynamicContent"></div>
+</div>
+</div>
+<script>
+let users=[],members=[],currentUser=null,pendingUser=null,actualPasswords={};
+let currentZoom = 100;
+let adminSearchQuery = '';
+let currentMeetingsTab = 'announcements';
+const COIN_WHEEL_PRIZES = [1, 2, 3, 5, 7, 10, 15, 20];
+
+document.addEventListener('DOMContentLoaded', function() {
+    const loginBtn = document.getElementById('loginBtn');
+    if (loginBtn) loginBtn.addEventListener('click', login);
+    const forgotBtn = document.getElementById('forgotBtn');
+    if (forgotBtn) forgotBtn.addEventListener('click', forgotPassword);
+    const changeForcedBtn = document.getElementById('changeForcedBtn');
+    if (changeForcedBtn) changeForcedBtn.addEventListener('click', changeForcedPassword);
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) logoutBtn.addEventListener('click', logout);
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    if (zoomInBtn) zoomInBtn.addEventListener('click', zoomIn);
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', zoomOut);
+    const notificationBell = document.getElementById('notificationBell');
+    if (notificationBell) notificationBell.addEventListener('click', markAllAsRead);
+    document.getElementById('theme-light').addEventListener('click', () => setTheme('light'));
+    document.getElementById('theme-dark').addEventListener('click', () => setTheme('dark'));
+    document.getElementById('theme-auto').addEventListener('click', () => setTheme('auto'));
+    document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            if (!document.getElementById('loginPage').classList.contains('hidden')) login();
+            else if (!document.getElementById('forceChangePage').classList.contains('hidden')) changeForcedPassword();
+        }
+    });
+    loadData();
+    applyTheme();
+    updateThemeButtons();
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    loadLogo();
+});
+
+function setTheme(theme) { localStorage.setItem('theme', theme); applyTheme(); updateThemeButtons(); }
+function applyTheme() {
+    const theme = localStorage.getItem('theme') || 'auto';
+    if (theme === 'auto') {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+    } else {
+        document.documentElement.setAttribute('data-theme', theme);
+    }
+}
+function updateThemeButtons() {
+    const theme = localStorage.getItem('theme') || 'auto';
+    document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+    const activeBtn = document.getElementById(`theme-${theme}`);
+    if (activeBtn) activeBtn.classList.add('active');
+}
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (localStorage.getItem('theme') === 'auto') applyTheme();
+});
+function zoomIn() { if (currentZoom < 150) { currentZoom += 10; applyZoom(); } }
+function zoomOut() { if (currentZoom > 70) { currentZoom -= 10; applyZoom(); } }
+function applyZoom() {
+    document.body.style.transform = `scale(${currentZoom / 100})`;
+    document.body.style.transformOrigin = 'top center';
+    document.getElementById('zoomLevel').textContent = currentZoom + '%';
+}
+function updateDateTime() {
+    const now = new Date();
+    const miladiDate = now.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    const shamsiDate = now.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    const time = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const miladiEl = document.getElementById('currentDateMiladi');
+    const shamsiEl = document.getElementById('currentDateShamsi');
+    const timeEl = document.getElementById('currentTime');
+    if (miladiEl) miladiEl.textContent = miladiDate;
+    if (shamsiEl) shamsiEl.textContent = shamsiDate;
+    if (timeEl) timeEl.textContent = time;
+}
+function loadLogo() {
+    const savedLogo = localStorage.getItem('fund_logo');
+    if (savedLogo) {
+        document.getElementById('loginLogo').src = savedLogo;
+        document.getElementById('loginLogoContainer').style.display = 'block';
+    }
+}
+function handleLogoUpload(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            localStorage.setItem('fund_logo', e.target.result);
+            showToast('لوگو با موفقیت آپلود و ذخیره شد', 'success');
+            loadLogo();
+            if (currentUser && currentUser.role === 'admin') renderLogoManagement();
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+function deleteLogo() {
+    if (confirm('آیا مطمئن هستید که می‌خواهید لوگو را حذف کنید؟')) {
+        localStorage.removeItem('fund_logo');
+        document.getElementById('loginLogoContainer').style.display = 'none';
+        showToast('لوگو با موفقیت حذف شد', 'success');
+        if (currentUser && currentUser.role === 'admin') renderLogoManagement();
+    }
+}
+function renderLogoManagement() {
+    const savedLogo = localStorage.getItem('fund_logo');
+    const logoHtml = savedLogo ? `<div class="logo-preview-box"><img src="${savedLogo}" alt="لوگو"></div>` : `<div class="logo-preview-box no-logo"><i class="fas fa-image"></i></div>`;
+    const actionsHtml = savedLogo ? `<div class="logo-actions">
+<label class="logo-upload-label"><i class="fas fa-sync-alt"></i> تغییر لوگو<input type="file" accept="image/*" onchange="handleLogoUpload(this)"></label>
+<button class="btn-small danger-btn" onclick="deleteLogo()"><i class="fas fa-trash"></i> حذف لوگو</button>
+</div>` : `<div class="logo-actions">
+<label class="logo-upload-label"><i class="fas fa-upload"></i> آپلود لوگو<input type="file" accept="image/*" onchange="handleLogoUpload(this)"></label>
+</div>`;
+    return `<div class="logo-management-section">
+<h3><i class="fas fa-image"></i> مدیریت لوگوی صندوق</h3>
+<div class="logo-preview-container">
+${logoHtml}
+<div class="logo-upload-area">
+<p style="margin-bottom:10px;color:var(--gray-600);font-size:0.9rem;"><i class="fas fa-info-circle" style="color:var(--info)"></i> لوگوی آپلود شده برای تمام کاربران در صفحه ورود نمایش داده می‌شود.</p>
+${actionsHtml}
+</div>
+</div>
+</div>`;
+}
+function addCoin() {
+    if (!currentUser || !currentUser.memberId) return;
+    const memberId = currentUser.memberId;
+    const key = `coins_${memberId}`;
+    const lastCoinDate = localStorage.getItem(`lastCoinDate_${memberId}`);
+    const today = new Date().toDateString();
+    if (lastCoinDate !== today) {
+        const currentCoins = parseInt(localStorage.getItem(key) || '0');
+        localStorage.setItem(key, currentCoins + 1);
+        localStorage.setItem(`lastCoinDate_${memberId}`, today);
+        const mIndex = members.findIndex(m => m.id === memberId);
+        if(mIndex !== -1) { members[mIndex].lastLoginTime = new Date().toLocaleString('fa-IR'); saveMembers(); }
+        showToast('🎉 یک سکه به حساب شما اضافه شد!', 'success');
+    }
+    updateCoinDisplay();
+}
+function getCoins() {
+    if (!currentUser || !currentUser.memberId) return 0;
+    return parseInt(localStorage.getItem(`coins_${currentUser.memberId}`) || '0');
+}
+function updateCoinDisplay() {
+    const coinDisplay = document.getElementById('coinDisplay');
+    const coinCount = document.getElementById('coinCount');
+    if (currentUser && currentUser.memberId) { coinDisplay.style.display = 'flex'; coinCount.textContent = getCoins(); }
+    else { coinDisplay.style.display = 'none'; }
+}
+function getUnreadCount() {
+    if (!currentUser) return 0;
+    const msgs = getMessages();
+    const readMsgs = JSON.parse(localStorage.getItem(`readMsgs_${currentUser.memberId || 'admin'}`) || '[]');
+    let count = 0;
+    msgs.forEach(msg => {
+        let isForMe = false;
+        if (currentUser.role === 'admin') { isForMe = msg.receiver === 'admin' || msg.type === 'direct'; }
+        else {
+            isForMe = msg.receiver === currentUser.memberId || msg.type === 'broadcast' ||
+                (msg.type === 'member_to_member' && msg.receiver === currentUser.memberId) ||
+                (msg.type === 'reply' && msg.receiver === currentUser.memberId) ||
+                (msg.type === 'admin_direct' && msg.receiver === currentUser.memberId);
+        }
+        if (isForMe && !readMsgs.includes(msg.id)) count++;
+    });
+    return count;
+}
+function markAllAsRead() {
+    if (!currentUser) return;
+    const msgs = getMessages();
+    const readMsgs = [];
+    msgs.forEach(msg => {
+        let isForMe = false;
+        if (currentUser.role === 'admin') { isForMe = msg.receiver === 'admin' || msg.type === 'direct'; }
+        else {
+            isForMe = msg.receiver === currentUser.memberId || msg.type === 'broadcast' ||
+                (msg.type === 'member_to_member' && msg.receiver === currentUser.memberId) ||
+                (msg.type === 'reply' && msg.receiver === currentUser.memberId) ||
+                (msg.type === 'admin_direct' && msg.receiver === currentUser.memberId);
+        }
+        if (isForMe) readMsgs.push(msg.id);
+    });
+    localStorage.setItem(`readMsgs_${currentUser.memberId || 'admin'}`, JSON.stringify(readMsgs));
+    updateNotificationBell();
+    showToast('همه پیام‌ها به عنوان خوانده‌شده علامت‌گذاری شدند', 'success');
+    if (currentUser.role === 'admin') renderAdminPanel(); else renderMemberPanel();
+}
+function updateNotificationBell() {
+    const bell = document.getElementById('notificationBell');
+    const badge = document.getElementById('notificationBadge');
+    if (!bell || !badge) return;
+    if (currentUser) {
+        bell.style.display = 'block';
+        const count = getUnreadCount();
+        if (count > 0) {
+            badge.style.display = 'flex';
+            badge.textContent = count > 99 ? '99+' : count;
+            bell.classList.add('bell-shake');
+            setTimeout(() => bell.classList.remove('bell-shake'), 2000);
+        } else { badge.style.display = 'none'; }
+    } else { bell.style.display = 'none'; }
+}
+function showToast(m,t='success',d=5000){
+    document.querySelector('.toast')?.remove();
+    const i={success:'fa-check-circle',error:'fa-times-circle',warning:'fa-exclamation-circle'};
+    const el=document.createElement('div');el.className=`toast ${t}`;
+    el.innerHTML=`<i class="fas ${i[t]}"></i><span>${m}</span>`;
+    document.body.appendChild(el);
+    setTimeout(()=>{el.style.animation='toastSlide 0.3s reverse';setTimeout(()=>el.remove(),300)},d);
+}
+function normalizeInput(str) {
+    if (!str) return '';
+    let s = String(str);
+    const faToEn = {'ا':'a','ب':'b','پ':'p','ت':'t','ث':'s','ج':'j','چ':'ch','ح':'h','خ':'kh','د':'d','ذ':'z','ر':'r','ز':'z','ژ':'zh','س':'s','ش':'sh','ص':'s','ض':'z','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ک':'k','گ':'g','ل':'l','م':'m','ن':'n','و':'v','ه':'h','ی':'y','ئ':'y','ء':'a','آ':'a','أ':'a','إ':'e','ؤ':'o','ي':'y','ك':'k'};
+    for (const [fa, en] of Object.entries(faToEn)) { s = s.replace(new RegExp(fa, 'g'), en); }
+    const persianNumbers = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    const arabicNumbers = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    for (let i = 0; i < 10; i++) {
+        s = s.replace(new RegExp(persianNumbers[i], 'g'), i);
+        s = s.replace(new RegExp(arabicNumbers[i], 'g'), i);
+    }
+    return s.toLowerCase().trim();
+}
+function parseNumber(v){
+    if(v===null||v===undefined||v==='')return 0;
+    if(typeof v==='number')return v;
+    let s=String(v).trim().replace(/[,\u066C\u200C]/g,'').replace(/\s/g,'');
+    const pn=['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'],an=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    for(let i=0;i<10;i++){s=s.replace(new RegExp(pn[i],'g'),i).replace(new RegExp(an[i],'g'),i);}
+    const n=parseFloat(s);return isNaN(n)?0:n;
+}
+function loadData(){
+    const u=localStorage.getItem('family_users'),m=localStorage.getItem('family_members');
+    users=u?JSON.parse(u):[{id:1,username:'admin',password:'admin123',role:'admin',memberId:null}];
+    members=m?JSON.parse(m):[];
+    members = members.map(m => ({
+        ...m,
+        loanRequestDate: m.loanRequestDate || '', loanReceiveDate: m.loanReceiveDate || '', loanAmount: m.loanAmount || 0,
+        loanInstallmentsCount: m.loanInstallmentsCount || 0, loanInstallmentAmount: m.loanInstallmentAmount || 0,
+        lastLoanInstallmentDate: m.lastLoanInstallmentDate || '', overdueInstallments: m.overdueInstallments || 0,
+        paidLoanInstallments: m.paidLoanInstallments || 0, loanBalance: m.loanBalance || 0, loanFeeDucted: m.loanFeeDucted || 0, loanWarning: m.loanWarning || '',
+        monthlyAllowance: m.monthlyAllowance || 0, totalBalanceThisMonth: m.totalBalanceThisMonth || 0,
+        savingsStatus: m.savingsStatus || 'عادی', savingsWarning: m.savingsWarning || '',
+        smsGeneral: m.smsGeneral !== undefined ? m.smsGeneral : true, smsMeetings: m.smsMeetings !== undefined ? m.smsMeetings : false,
+        smsHeads: m.smsHeads !== undefined ? m.smsHeads : false, smsOverdue: m.smsOverdue !== undefined ? m.smsOverdue : true,
+        smsContests: m.smsContests !== undefined ? m.smsContests : false, smsNewsletter: m.smsNewsletter !== undefined ? m.smsNewsletter : false,
+        smsOccasions: m.smsOccasions !== undefined ? m.smsOccasions : true, smsBirthday: m.smsBirthday !== undefined ? m.smsBirthday : true,
+        showLoanSection: m.showLoanSection !== undefined ? m.showLoanSection : true,
+        showSavingsSection: m.showSavingsSection !== undefined ? m.showSavingsSection : true,
+        showSmsSection: m.showSmsSection !== undefined ? m.showSmsSection : true,
+        accountStatus: m.accountStatus || 'فعال',
+        warning3: m.warning3 || '---',
+        remainingInstallments: m.remainingInstallments || 0,
+        lastLoginTime: m.lastLoginTime || 'هرگز',
+        openDateMiladi: m.openDateMiladi || '',
+        isCouncil: m.isCouncil !== undefined ? m.isCouncil : false
+    }));
+    if(!u)saveUsers();if(!m)saveMembers();
+}
+function saveUsers(){localStorage.setItem('family_users',JSON.stringify(users));}
+function saveMembers(){localStorage.setItem('family_members',JSON.stringify(members));}
+function formatNumber(n){return new Intl.NumberFormat('fa-IR').format(Math.round(n));}
+function getMessages() { return JSON.parse(localStorage.getItem('system_messages') || '[]'); }
+function saveMessages(msgs) { localStorage.setItem('system_messages', JSON.stringify(msgs)); }
+function getMeetings() { return JSON.parse(localStorage.getItem('fund_meetings') || '[]'); }
+function saveMeetings(meetings) { localStorage.setItem('fund_meetings', JSON.stringify(meetings)); }
+function getCouncilFiles() { return JSON.parse(localStorage.getItem('council_files') || '[]'); }
+function saveCouncilFiles(files) { localStorage.setItem('council_files', JSON.stringify(files)); }
+
+function resetMemberCoins(memberId) {
+    if (!confirm('آیا از صفر کردن سکه‌های این عضو اطمینان دارید؟')) return;
+    localStorage.setItem(`coins_${memberId}`, '0');
+    showToast('✅ سکه‌های عضو با موفقیت ریست شد', 'success');
+    renderAdminPanel();
+}
+function resetAllMembersCoins() {
+    if (!confirm('آیا از ریست کردن سکه‌های تمام اعضا اطمینان دارید؟ این عمل قابل بازگشت نیست!')) return;
+    members.forEach(m => { localStorage.setItem(`coins_${m.id}`, '0'); });
+    showToast('✅ سکه‌های تمام اعضا با موفقیت ریست شد', 'success');
+    renderAdminPanel();
+}
+function resetAllPasswordsToAccountNumber() {
+    if (!confirm('⚠️ آیا از تغییر رمز عبور همه اعضا به شماره حسابشان اطمینان دارید؟')) return;
+    if (!confirm('⚠️ تأیید نهایی: این عمل روی تمام اعضا اعمال می‌شود. ادامه می‌دهید؟')) return;
+    let count = 0, skipped = 0;
+    members.forEach(m => {
+        if (m.accountNumber && String(m.accountNumber).trim() !== '') {
+            const u = getUserByMemberId(m.id);
+            if (u) {
+                const newAcc = String(m.accountNumber).trim();
+                const existing = users.find(x => x.username === newAcc && x.id !== u.id);
+                if (!existing) { u.username = newAcc; u.password = newAcc; count++; }
+                else { skipped++; }
+            }
+        } else { skipped++; }
+    });
+    saveUsers();
+    let msg = `✅ رمز عبور و نام کاربری ${count} عضو به شماره حساب تغییر یافت`;
+    if (skipped > 0) msg += `\n⚠️ ${skipped} عضو رد شد`;
+    showToast(msg, 'success', 7000);
+    renderAdminPanel();
+}
+function deleteAllMembers() {
+    if (!confirm('⚠️ آیا از حذف تمام اعضا اطمینان دارید؟')) return;
+    if (!confirm('⚠️ تأیید نهایی: آیا واقعاً می‌خواهید همه اعضا را حذف کنید؟')) return;
+    const adminUser = users.find(u => u.role === 'admin');
+    users = adminUser ? [adminUser] : [];
+    members = [];
+    const keysToRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (key.startsWith('coins_') || key.startsWith('lastCoinDate_') || key.startsWith('readMsgs_'))) keysToRemove.push(key);
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+    localStorage.removeItem('system_messages');
+    saveUsers(); saveMembers();
+    showToast('✅ تمام اعضا با موفقیت حذف شدند', 'success', 5000);
+    renderAdminPanel();
+}
+function clearMemberTransactions(memberId) {
+    const m = members.find(x => x.id === memberId);
+    if (!m) return;
+    const txCount = (m.transactions || []).length;
+    if (txCount === 0) { showToast('این عضو هیچ تراکنشی ندارد', 'warning'); return; }
+    if (!confirm(`آیا از پاک کردن تمام ${txCount} تراکنش اطمینان دارید؟`)) return;
+    m.transactions = [];
+    saveMembers();
+    showToast(`✅ صورتحساب پاک شد`, 'success');
+    if (currentUser?.role === 'admin') renderAdminPanel();
+    else if (currentUser?.memberId === memberId) renderMemberPanel();
+}
+function getMaxIdTransaction(transactions) {
+    if (!transactions || transactions.length === 0) return null;
+    let maxId = -Infinity, maxTx = null;
+    transactions.forEach(tx => {
+        const txId = parseInt(tx.id) || 0;
+        if (txId > maxId) { maxId = txId; maxTx = tx; }
+    });
+    return maxTx;
+}
+function excelSerialToDate(serial) {
+    if (typeof serial !== 'number' || isNaN(serial) || serial < 1) return null;
+    const utcDays = Math.floor(serial - 25569);
+    const date = new Date(utcDays * 86400 * 1000);
+    if (isNaN(date.getTime())) return null;
+    return date;
+}
+function formatMiladiDate(dateValue) {
+    if (dateValue === null || dateValue === undefined || dateValue === '') return '';
+    if (typeof dateValue === 'number') {
+        const d = excelSerialToDate(dateValue);
+        if (d) return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        return '';
+    }
+    let str = String(dateValue).trim();
+    if (!str || str === '---') return '';
+    const fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    const ar = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    for(let i=0; i<10; i++){ str = str.replace(new RegExp(fa[i], 'g'), i).replace(new RegExp(ar[i], 'g'), i); }
+    if (/^\d+(\.\d+)?$/.test(str)) {
+        const num = parseFloat(str);
+        if (num > 10000) {
+            const d = excelSerialToDate(num);
+            if (d) return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        }
+        return str;
+    }
+    str = str.replace(/[.\\]/g, '-').replace(/\//g, '-');
+    let parts = str.split('-').filter(p => p.length > 0);
+    if (parts.length === 3) {
+        let y, m, d;
+        if (parts[0].length === 4) { y = parseInt(parts[0]); m = parseInt(parts[1]); d = parseInt(parts[2]); }
+        else if (parts[2].length === 4) { y = parseInt(parts[2]); m = parseInt(parts[1]); d = parseInt(parts[0]); }
+        if (y && m && d && y > 1900 && y < 2200 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            const date = new Date(y, m - 1, d);
+            if (!isNaN(date.getTime())) return `${y}/${String(m).padStart(2,'0')}/${String(d).padStart(2,'0')}`;
+        }
+    }
+    const parsed = new Date(str);
+    if (!isNaN(parsed.getTime()) && parsed.getFullYear() > 1900) {
+        return `${parsed.getFullYear()}/${String(parsed.getMonth() + 1).padStart(2, '0')}/${String(parsed.getDate()).padStart(2, '0')}`;
+    }
+    return str;
+}
+function parseMiladiDate(dateStr) {
+    if (!dateStr || dateStr === '---' || dateStr === '') return null;
+    let str = String(dateStr).trim();
+    const fa = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    const ar = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    for(let i=0; i<10; i++){ str = str.replace(new RegExp(fa[i], 'g'), i).replace(new RegExp(ar[i], 'g'), i); }
+    if (/^\d+(\.\d+)?$/.test(str)) {
+        const num = parseFloat(str);
+        if (num > 10000) {
+            const d = excelSerialToDate(num);
+            if (d) { d.setHours(0, 0, 0, 0); return d; }
+        }
+    }
+    str = str.replace(/[.\\]/g, '-').replace(/\//g, '-');
+    let parts = str.split('-').filter(p => p.length > 0);
+    if (parts.length === 3) {
+        let y, m, d;
+        if (parts[0].length === 4) { y = parseInt(parts[0]); m = parseInt(parts[1]); d = parseInt(parts[2]); }
+        else if (parts[2].length === 4) { y = parseInt(parts[2]); m = parseInt(parts[1]); d = parseInt(parts[0]); }
+        if (y && m && d && y > 1900 && y < 2200 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            const date = new Date(y, m - 1, d);
+            date.setHours(0, 0, 0, 0);
+            if (!isNaN(date.getTime())) return date;
+        }
+    }
+    let date = new Date(str);
+    if (!isNaN(date.getTime()) && date.getFullYear() > 1900) {
+        date.setHours(0, 0, 0, 0);
+        return date;
+    }
+    return null;
+}
+function calculateDuration(miladiDateStr) {
+    let startDate = parseMiladiDate(miladiDateStr);
+    if (!startDate) return 'تاریخ نامعتبر است';
+    let endDate = new Date();
+    endDate.setHours(0, 0, 0, 0);
+    let startCopy = new Date(startDate);
+    startCopy.setHours(0, 0, 0, 0);
+    if (startCopy > endDate) return 'تاریخ نامعتبر (آینده)';
+    let years = endDate.getFullYear() - startCopy.getFullYear();
+    let months = endDate.getMonth() - startCopy.getMonth();
+    let days = endDate.getDate() - startCopy.getDate();
+    if (days < 0) {
+        months--;
+        let prevMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 0);
+        days += prevMonth.getDate();
+    }
+    if (months < 0) { years--; months += 12; }
+    return `${years} سال و ${months} ماه و ${days} روز`;
+}
+function extractAndSaveAccountInfo(member, firstRowData, headers) {
+    const getVal = (target) => {
+        const idx = headers.findIndex(h => String(h).trim().toLowerCase() === String(target).trim().toLowerCase());
+        return idx !== -1 ? firstRowData[idx] : null;
+    };
+    const getNum = (target) => parseNumber(getVal(target));
+    const getStr = (target) => { const v = getVal(target); return v !== null && v !== undefined ? String(v).trim() : null; };
+    const getRaw = getStr;
+    const getBool = (target) => {
+        const v = getVal(target);
+        if(v===null || v===undefined) return null;
+        const s=String(v).trim().toLowerCase();
+        return s==='فعال' || s==='بله' || s==='1' || s==='true' || s==='yes' || s==='active';
+    };
+    const vAccountStatus = getStr('k'); if(vAccountStatus) member.accountStatus = vAccountStatus;
+    const vOpenDate = getStr('date ozviyat'); if(vOpenDate) member.openDate = vOpenDate;
+    const vOpenDateMiladiRaw = getRaw('dat miladi');
+    if(vOpenDateMiladiRaw !== null && vOpenDateMiladiRaw !== undefined && vOpenDateMiladiRaw !== '') {
+        const formatted = formatMiladiDate(vOpenDateMiladiRaw);
+        if (formatted) member.openDateMiladi = formatted;
+    }
+    const vH = getStr('H'); if(vH) member.loanWarning = vH;
+    const vH2 = getStr('H2'); if(vH2) member.savingsWarning = vH2;
+    const vH3 = getStr('h3'); if(vH3) member.warning3 = vH3;
+    const vDateSabt = getStr('date sabt'); if(vDateSabt) member.loanRequestDate = vDateSabt;
+    const vDateVam = getStr('date vam'); if(vDateVam) member.loanReceiveDate = vDateVam;
+    const vMablaghVam = getNum('mablagh vam'); if(vMablaghVam > 0) member.loanAmount = vMablaghVam;
+    const vTedadAghsat = getNum('tedad aghsat'); if(vTedadAghsat > 0) member.loanInstallmentsCount = vTedadAghsat;
+    const vMablaghHarGhest = getNum('mablagh har ghest'); if(vMablaghHarGhest > 0) member.loanInstallmentAmount = vMablaghHarGhest;
+    const vAkharinGhest = getStr('akharin ghest'); if(vAkharinGhest) member.lastLoanInstallmentDate = vAkharinGhest;
+    const vOverdue = getNum('تعداد قسط معوقه'); if(vOverdue > 0) member.overdueInstallments = vOverdue;
+    const vPaid = getNum('تعداد قسط پرداخت شده'); if(vPaid > 0) member.paidLoanInstallments = vPaid;
+    const vLoanBalance = getNum('oooooooo'); if(vLoanBalance > 0) member.loanBalance = vLoanBalance;
+    const vKarmozd = getNum('mablagh karmozd'); if(vKarmozd > 0) member.loanFeeDucted = vKarmozd;
+    const vRemaining = getNum('تعداد قسط مانده'); if(vRemaining > 0) member.remainingInstallments = vRemaining;
+    const vMogmo = getNum('mogmo'); if(vMogmo > 0) member.monthlyAllowance = vMogmo;
+    const vMojodiTa = getNum('mojodi ta in lahzeh'); if(vMojodiTa > 0) member.totalBalanceThisMonth = vMojodiTa;
+    const vMojodi = getNum('موجودی'); if(vMojodi > 0) member.currentBalance = vMojodi;
+    const vSavingsStatus = getStr('وضعیت پس انداز'); if(vSavingsStatus) member.savingsStatus = vSavingsStatus;
+    const vActive = getBool('active'); if(vActive !== null) member.smsGeneral = vActive;
+    const vKod = getBool('kod'); if(vKod !== null) member.smsMeetings = vKod;
+    const vKodMoavaghe = getBool('kod moavaghe'); if(vKodMoavaghe !== null) member.smsOverdue = vKodMoavaghe;
+    const vKodMosabegheh = getBool('kod mosabegheh'); if(vKodMosabegheh !== null) member.smsContests = vKodMosabegheh;
+    const vKodKhabarnameh = getBool('kod khabarnameh'); if(vKodKhabarnameh !== null) member.smsNewsletter = vKodKhabarnameh;
+    const vKodMonasebat = getBool('kod monasebat'); if(vKodMonasebat !== null) member.smsOccasions = vKodMonasebat;
+    const vKodTavalod = getBool('kod tavalod'); if(vKodTavalod !== null) member.smsBirthday = vKodTavalod;
+    const vKodSarparast = getBool('kod sarparast'); if(vKodSarparast !== null) member.smsHeads = vKodSarparast;
+}
+function getFinancialDataFromTransactions(member) {
+    const result = {
+        accountStatus: member.accountStatus || 'فعال',
+        openDateFromExcel: member.openDate || '---',
+        openDateMiladi: member.openDateMiladi || '---',
+        warning1: member.loanWarning || '---',
+        warning2: member.savingsWarning || '---',
+        warning3: member.warning3 || '---',
+        loanRequestDate: member.loanRequestDate || '---',
+        loanReceiveDate: member.loanReceiveDate || '---',
+        loanAmount: member.loanAmount || 0,
+        loanInstallmentsCount: member.loanInstallmentsCount || 0,
+        loanInstallmentAmount: member.loanInstallmentAmount || 0,
+        lastLoanInstallmentDate: member.lastLoanInstallmentDate || '---',
+        overdueInstallments: member.overdueInstallments || 0,
+        paidLoanInstallments: member.paidLoanInstallments || 0,
+        loanBalance: member.loanBalance || 0,
+        loanFeeDucted: member.loanFeeDucted || 0,
+        remainingInstallments: member.remainingInstallments || 0,
+        monthlyAllowance: member.monthlyAllowance || 0,
+        totalBalanceThisMonth: member.totalBalanceThisMonth || 0,
+        currentBalance: member.currentBalance || 0,
+        savingsStatus: member.savingsStatus || 'عادی',
+        smsGeneral: member.smsGeneral !== undefined ? member.smsGeneral : true,
+        smsMeetings: member.smsMeetings !== undefined ? member.smsMeetings : false,
+        smsOverdue: member.smsOverdue !== undefined ? member.smsOverdue : true,
+        smsContests: member.smsContests !== undefined ? member.smsContests : false,
+        smsNewsletter: member.smsNewsletter !== undefined ? member.smsNewsletter : false,
+        smsOccasions: member.smsOccasions !== undefined ? member.smsOccasions : true,
+        smsBirthday: member.smsBirthday !== undefined ? member.smsBirthday : true,
+        smsHeads: member.smsHeads !== undefined ? member.smsHeads : false
+    };
+    if (member && member.transactions && member.transactions.length > 0) {
+        const maxTx = getMaxIdTransaction(member.transactions);
+        if (maxTx) {
+            const headers = maxTx.headers || [];
+            const rowData = maxTx.rowData || [];
+            const getVal = (target) => {
+                const idx = headers.findIndex(h => String(h).trim().toLowerCase() === String(target).trim().toLowerCase());
+                return idx !== -1 ? rowData[idx] : null;
+            };
+            const getRaw = getVal;
+            const getNum = (target) => parseNumber(getVal(target));
+            const getStr = (target) => { const v = getVal(target); return v !== null && v !== undefined ? String(v).trim() : null; };
+            const getBool = (target) => {
+                const v = getVal(target);
+                if(v===null || v===undefined) return null;
+                const s=String(v).trim().toLowerCase();
+                return s==='فعال' || s==='بله' || s==='1' || s==='true' || s==='yes' || s==='active';
+            };
+            const v1 = getStr('k'); if(v1) result.accountStatus = v1;
+            const v2 = getStr('date ozviyat'); if(v2) result.openDateFromExcel = v2;
+            const vOpenDateMiladiRaw = getRaw('dat miladi');
+            if(vOpenDateMiladiRaw !== null && vOpenDateMiladiRaw !== undefined && vOpenDateMiladiRaw !== '') {
+                const formatted = formatMiladiDate(vOpenDateMiladiRaw);
+                if (formatted) result.openDateMiladi = formatted;
+            }
+            const v3 = getStr('H'); if(v3) result.warning1 = v3;
+            const v4 = getStr('H2'); if(v4) result.warning2 = v4;
+            const v5 = getStr('h3'); if(v5) result.warning3 = v5;
+            const v6 = getStr('date sabt'); if(v6) result.loanRequestDate = v6;
+            const v7 = getStr('date vam'); if(v7) result.loanReceiveDate = v7;
+            const v8 = getNum('mablagh vam'); if(v8 > 0) result.loanAmount = v8;
+            const v9 = getNum('tedad aghsat'); if(v9 > 0) result.loanInstallmentsCount = v9;
+            const v10 = getNum('mablagh har ghest'); if(v10 > 0) result.loanInstallmentAmount = v10;
+            const v11 = getStr('akharin ghest'); if(v11) result.lastLoanInstallmentDate = v11;
+            const v12 = getNum('تعداد قسط معوقه'); if(v12 > 0) result.overdueInstallments = v12;
+            const v13 = getNum('تعداد قسط پرداخت شده'); if(v13 > 0) result.paidLoanInstallments = v13;
+            const v14 = getNum('oooooooo'); if(v14 > 0) result.loanBalance = v14;
+            const v15 = getNum('mablagh karmozd'); if(v15 > 0) result.loanFeeDucted = v15;
+            const v16 = getNum('تعداد قسط مانده'); if(v16 > 0) result.remainingInstallments = v16;
+            const v17 = getNum('mogmo'); if(v17 > 0) result.monthlyAllowance = v17;
+            const v18 = getNum('mojodi ta in lahzeh'); if(v18 > 0) result.totalBalanceThisMonth = v18;
+            const v19 = getNum('موجودی'); if(v19 > 0) result.currentBalance = v19;
+            const v20 = getStr('وضعیت پس انداز'); if(v20) result.savingsStatus = v20;
+            const v21 = getBool('active'); if(v21 !== null) result.smsGeneral = v21;
+            const v22 = getBool('kod'); if(v22 !== null) result.smsMeetings = v22;
+            const v23 = getBool('kod moavaghe'); if(v23 !== null) result.smsOverdue = v23;
+            const v24 = getBool('kod mosabegheh'); if(v24 !== null) result.smsContests = v24;
+            const v25 = getBool('kod khabarnameh'); if(v25 !== null) result.smsNewsletter = v25;
+            const v26 = getBool('kod monasebat'); if(v26 !== null) result.smsOccasions = v26;
+            const v27 = getBool('kod tavalod'); if(v27 !== null) result.smsBirthday = v27;
+            const v28 = getBool('kod sarparast'); if(v28 !== null) result.smsHeads = v28;
+        }
+    }
+    return result;
+}
+function getDynamicWarnings(financialData) {
+    const warnings = { w1: 'بدون هشدار', w2: 'بدون هشدار', w3: 'بدون هشدار' };
+    if (financialData.overdueInstallments > 0) warnings.w1 = 'اقساط وام شما عقب افتاده نسبت به پرداخت اقدام کنید';
+    const savingsStatus = String(financialData.savingsStatus || '').trim().toLowerCase();
+    const savingsNum = parseNumber(financialData.savingsStatus);
+    if (savingsStatus.includes('منفی') || savingsStatus.includes('کسری') || savingsStatus === 'negative' || savingsNum < 0) {
+        warnings.w2 = 'موجودی شما دارای کسری میباشد لطفا نسبت به واریز اقدام فرمایید';
+    }
+    const accountStatus = String(financialData.accountStatus || '').trim().toLowerCase();
+    if (accountStatus === 'غیرفعال' || accountStatus === 'inactive') {
+        warnings.w3 = 'حساب شما مدت زیادی است که غیرفعال شده لطفا نسبت به تعیین تکلیف حساب خود با حسابداری در تماس باشید';
+    }
+    return warnings;
+}
+function uploadBulkExcelForAllMembers(file){
+    const reader=new FileReader();
+    reader.onload=function(e){
+        try{
+            const data=new Uint8Array(e.target.result);
+            const wb=XLSX.read(data,{type:'array'});
+            const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
+            if(!rows||rows.length<2){showToast('فایل اکسل معتبر نیست','error');return;}
+            const headers=rows[0];
+            const findColIndex = (names) => {
+                for (let name of names) {
+                    let idx = headers.findIndex(h => String(h).trim().toLowerCase() === String(name).trim().toLowerCase());
+                    if (idx !== -1) return idx;
+                }
+                return -1;
+            };
+            const nameIdx = findColIndex(['name', 'نام', 'fullname', 'نام و نام خانوادگی', 'نام عضو']);
+            const phone1Idx = findColIndex(['phone', 'phone1', 'تلفن 1', 'تلفن', 'موبایل', 'شماره تلفن']);
+            const phone2Idx = findColIndex(['phone2', 'تلفن 2', 'تلفن دوم']);
+            const accIdx = findColIndex(['accountnumber', 'شماره حساب', 'account', 'کد حساب', 'حساب']);
+            const openDateIdx = findColIndex(['opendate', 'تاریخ افتتاح حساب', 'تاریخ افتتاح', 'date ozviyat', 'تاریخ عضویت']);
+            const newTxByAcc={}, firstRowByAcc = {}, newMembersData = {};
+            let totalNew=0,skipped=0;
+            for(let i=1;i<rows.length;i++){
+                const r=rows[i];if(!r||r.length===0)continue;
+                let accountNumber = accIdx !== -1 ? String(r[accIdx] || '').trim() : String(r[1] || '').trim();
+                if(!accountNumber){skipped++;continue;}
+                const rowId=String(r[0]||'').trim();
+                const tx={id:Date.now()+i+Math.random(),rowId:rowId,rowData:r,headers:headers};
+                if(!newTxByAcc[accountNumber])newTxByAcc[accountNumber]=[];
+                newTxByAcc[accountNumber].push(tx);
+                totalNew++;
+                if(!firstRowByAcc[accountNumber]) firstRowByAcc[accountNumber] = { rowData: r, headers: headers };
+                let memberExists = members.some(mm => String(mm.accountNumber || '').trim() === accountNumber);
+                if (!memberExists && !newMembersData[accountNumber]) {
+                    newMembersData[accountNumber] = {
+                        name: nameIdx !== -1 ? String(r[nameIdx] || '').trim() : '',
+                        phone1: phone1Idx !== -1 ? String(r[phone1Idx] || '').trim() : '',
+                        phone2: phone2Idx !== -1 ? String(r[phone2Idx] || '').trim() : '',
+                        openDate: openDateIdx !== -1 ? String(r[openDateIdx] || '').trim() : '',
+                        accountNumber: accountNumber
+                    };
+                }
+            }
+            let newMembersSummary = [];
+            for (const acc in newMembersData) {
+                const data = newMembersData[acc];
+                let firstName = data.name || 'عضو', lastName = '';
+                let nameParts = (data.name || '').split(' ');
+                if (nameParts.length > 1) { firstName = nameParts[0]; lastName = nameParts.slice(1).join(' '); }
+                let un = String(acc).trim();
+                const pw = String(acc).trim();
+                if (isUsernameExists(un)) un = un + '_' + Math.random().toString(36).substring(2, 5);
+                const nid = (members.length ? Math.max(...members.map(mm => mm.id)) : 0) + 1;
+                const uid = (users.length ? Math.max(...users.map(u => u.id)) : 1) + 1;
+                users.push({ id: uid, username: un, password: pw, role: 'member', memberId: nid });
+                members.push({
+                    id: nid, firstName: firstName, lastName: lastName, fullName: firstName + ' ' + lastName,
+                    openDate: data.openDate, accountNumber: String(acc).trim(), phone1: data.phone1, phone2: data.phone2,
+                    loginCount: 0, transactions: [], debtBalance: 0, currentBalance: 0, lastPayment: 0, paidInstallments: 0, lastDepositDate: '',
+                    loanRequestDate: '', loanReceiveDate: '', loanAmount: 0, loanInstallmentsCount: 0, loanInstallmentAmount: 0, lastLoanInstallmentDate: '', overdueInstallments: 0, paidLoanInstallments: 0, loanBalance: 0, loanFeeDucted: 0, loanWarning: '',
+                    monthlyAllowance: 0, totalBalanceThisMonth: 0, savingsStatus: 'عادی', savingsWarning: '',
+                    smsGeneral: true, smsMeetings: false, smsHeads: false, smsOverdue: true, smsContests: false, smsNewsletter: false, smsOccasions: true, smsBirthday: true,
+                    showLoanSection: true, showSavingsSection: true, showSmsSection: true, accountStatus: 'فعال', warning3: '---', remainingInstallments: 0, lastLoginTime: 'هرگز', openDateMiladi: '',
+                    isCouncil: false
+                });
+                newMembersSummary.push(`${firstName} ${lastName} (کاربری/رمز: ${un})`);
+            }
+            if (newMembersSummary.length > 0) {
+                showToast(`✅ ${newMembersSummary.length} عضو جدید اضافه شد`, 'success', 7000);
+            }
+            let totalReplaced=0,totalAdded=0,totalKept=0,updatedMembers=0;
+            for(const mm of members){
+                const acc=String(mm.accountNumber||'').trim(); if(!acc)continue;
+                const existingTxs=mm.transactions||[]; const newTxs=newTxByAcc[acc]||[];
+                if(newTxs.length===0){if(existingTxs.length>0)totalKept+=existingTxs.length;continue;}
+                updatedMembers++; const existingMap=new Map();
+                existingTxs.forEach(tx=>{existingMap.set(tx.rowId,tx);});
+                let replaced=0,added=0;
+                newTxs.forEach(newTx=>{ if(existingMap.has(newTx.rowId)){existingMap.set(newTx.rowId,newTx);replaced++;} else{existingMap.set(newTx.rowId,newTx);added++;} });
+                mm.transactions=Array.from(existingMap.values());
+                totalReplaced+=replaced;totalAdded+=added;totalKept+=mm.transactions.length-newTxs.length;
+                if(firstRowByAcc[acc]) extractAndSaveAccountInfo(mm, firstRowByAcc[acc].rowData, firstRowByAcc[acc].headers);
+            }
+            saveUsers(); saveMembers();
+            showToast(`✅ بروزرسانی: ${totalReplaced} جایگزین + ${totalAdded} جدید | ${updatedMembers} عضو به‌روز شد`,'success',6000);
+            if(currentUser?.role==='admin')renderAdminPanel();
+            else if(currentUser?.memberId)renderMemberPanel();
+        }catch(err){console.error(err);showToast('خطا: '+err.message,'error');}
+    };
+    reader.readAsArrayBuffer(file);
+}
+function uploadExcelForMember(memberId,file){
+    const reader=new FileReader();
+    reader.onload=function(e){
+        try{
+            const data=new Uint8Array(e.target.result); const wb=XLSX.read(data,{type:'array'});
+            const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
+            if(!rows||rows.length<2){showToast('فایل معتبر نیست','error');return;}
+            const headers=rows[0]; const member=members.find(mm=>mm.id===memberId); if(!member)return;
+            if(!member.transactions)member.transactions=[];
+            const existingMap=new Map(); member.transactions.forEach(tx=>existingMap.set(tx.rowId,tx));
+            let added=0,replaced=0;
+            for(let i=1;i<rows.length;i++){
+                const r=rows[i];if(!r)continue; const rowId=String(r[0]||'').trim();
+                const tx={id:Date.now()+i+Math.random(),rowId:rowId,rowData:r,headers:headers};
+                if(existingMap.has(rowId)){existingMap.set(rowId,tx);replaced++;} else{existingMap.set(rowId,tx);added++;}
+            }
+            member.transactions=Array.from(existingMap.values());
+            if(rows.length > 1) extractAndSaveAccountInfo(member, rows[1], headers);
+            saveMembers();
+            showToast(`${added} جدید + ${replaced} جایگزین | اطلاعات حساب به‌روز شد`,'success');
+            if(currentUser?.role==='admin')renderAdminPanel(); else if(currentUser?.memberId===memberId)renderMemberPanel();
+        }catch(err){showToast('خطا: '+err.message,'error');}
+    };
+    reader.readAsArrayBuffer(file);
+}
+function renderExcelTable(txs, isAdmin = false){
+    if(!txs||!txs.length)return `<div class="empty-state"><i class="fas fa-inbox"></i><p>هیچ تراکنشی یافت نشد</p></div>`;
+    let sortedTxs = [...txs];
+    const headers = sortedTxs[0].headers || [];
+    const txDateIndex = headers.findIndex(h => String(h).trim().toLowerCase() === 'تاریخ تراکنش');
+    if (txDateIndex !== -1) {
+        sortedTxs.sort((a, b) => {
+            const dateA = parseNumber(a.rowData[txDateIndex]) || 0;
+            const dateB = parseNumber(b.rowData[txDateIndex]) || 0;
+            return dateB - dateA;
+        });
+    }
+    const displayHeaders = sortedTxs[0].headers || [];
+    let startIdx = 0, endIdx = displayHeaders.length;
+    if (!isAdmin) {
+        const idIndex = displayHeaders.findIndex(h => String(h).trim().toLowerCase() === 'id');
+        const tozihatIndex = displayHeaders.findIndex(h => String(h).trim().toLowerCase() === 'توضیحات');
+        if (idIndex !== -1 && tozihatIndex !== -1) { startIdx = idIndex; endIdx = tozihatIndex + 1; }
+    }
+    let h=`<div class="transaction-table"><table><thead><tr>`;
+    for(let i = startIdx; i < endIdx; i++) h+=`<th>${displayHeaders[i]||''}</th>`;
+    h+=`</tr></thead><tbody>`;
+    sortedTxs.forEach(t=>{
+        const r=t.rowData||[];
+        h+=`<tr>`;
+        for(let i = startIdx; i < endIdx; i++){
+            const cell = r[i];
+            h+=`<td>${cell!==undefined&&cell!==null?cell:'---'}</td>`;
+        }
+        h+=`</tr>`;
+    });
+    return h+`</tbody></table></div>`;
+}
+function exportMemberTransactions(memberId) {
+    const m = members.find(x => x.id === memberId);
+    if (!m || !m.transactions || m.transactions.length === 0) { showToast('تراکنشی برای خروجی گرفتن وجود ندارد', 'warning'); return; }
+    const headers = m.transactions[0].headers || [];
+    const idIndex = headers.findIndex(h => String(h).trim().toLowerCase() === 'id');
+    const tozihatIndex = headers.findIndex(h => String(h).trim().toLowerCase() === 'توضیحات');
+    let exportHeaders = headers, startIdx = 0, endIdx = headers.length;
+    if (idIndex !== -1 && tozihatIndex !== -1) { startIdx = idIndex; endIdx = tozihatIndex + 1; exportHeaders = headers.slice(startIdx, endIdx); }
+    let sortedTxs = [...m.transactions];
+    const txDateIndex = headers.findIndex(h => String(h).trim().toLowerCase() === 'تاریخ تراکنش');
+    if (txDateIndex !== -1) {
+        sortedTxs.sort((a, b) => {
+            const dateA = parseNumber(a.rowData[txDateIndex]) || 0;
+            const dateB = parseNumber(b.rowData[txDateIndex]) || 0;
+            return dateB - dateA;
+        });
+    }
+    const data = [exportHeaders];
+    sortedTxs.forEach(tx => {
+        const r = tx.rowData || [];
+        const slicedRow = [];
+        for(let i = startIdx; i < endIdx; i++) slicedRow.push(r[i] !== undefined && r[i] !== null ? r[i] : '');
+        data.push(slicedRow);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "صورتحساب");
+    XLSX.writeFile(wb, `صورتحساب_${m.firstName}_${m.lastName}.xlsx`);
+    showToast('فایل اکسل صورتحساب با موفقیت دانلود شد', 'success');
+}
+function viewMemberTransactions(mid){
+    const m=members.find(x=>x.id===mid);if(!m)return;
+    const htm=`<div class="modal-overlay" onclick="closeModal(event)"><div class="modal-content" onclick="event.stopPropagation()">
+<div class="modal-header"><h3><i class="fas fa-chart-line"></i> صورتحساب ${m.firstName} ${m.lastName}</h3><button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+<div class="info-box"><i class="fas fa-user"></i> ${m.firstName} ${m.lastName} | <i class="fas fa-university"></i> حساب: ${m.accountNumber||'---'} | <i class="fas fa-list"></i> ${(m.transactions||[]).length} تراکنش</div>
+<div id="modalTransactionsTable">${renderExcelTable(m.transactions, true)}</div>
+</div></div>`;
+    document.getElementById('customModal')?.remove();
+    const d=document.createElement('div');d.id='customModal';d.innerHTML=htm;document.body.appendChild(d);
+}
+function closeModal(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('customModal')?.remove();}
+function openProfileSettings(mid) {
+    const m = members.find(x => x.id === mid);
+    if (!m) return;
+    const htm = `
+<div class="modal-overlay" onclick="closeModal(event)">
+<div class="modal-content" onclick="event.stopPropagation()" style="max-width: 700px;">
+<div class="modal-header">
+<h3><i class="fas fa-cog"></i> تنظیمات پروفایل: ${m.firstName} ${m.lastName}</h3>
+<button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+</div>
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+<div>
+<h4 style="margin-bottom:15px; color:var(--primary);"><i class="fas fa-eye"></i> تنظیمات نمایش برای عضو</h4>
+<label class="custom-checkbox"><input type="checkbox" id="set_showLoan" ${m.showLoanSection ? 'checked' : ''}><span class="checkmark"></span> نمایش بخش اطلاعات وام</label>
+<label class="custom-checkbox"><input type="checkbox" id="set_showSavings" ${m.showSavingsSection ? 'checked' : ''}><span class="checkmark"></span> نمایش بخش موجودی و پس‌انداز</label>
+<label class="custom-checkbox"><input type="checkbox" id="set_showSms" ${m.showSmsSection ? 'checked' : ''}><span class="checkmark"></span> نمایش بخش سامانه پیامکی</label>
+<h4 style="margin:20px 0 15px; color:var(--primary);"><i class="fas fa-id-badge"></i> وضعیت حساب</h4>
+<div class="input-group">
+<select id="set_accountStatus">
+<option value="فعال" ${m.accountStatus === 'فعال' ? 'selected' : ''}>فعال</option>
+<option value="مسدود" ${m.accountStatus === 'مسدود' ? 'selected' : ''}>مسدود</option>
+<option value="در انتظار بررسی" ${m.accountStatus === 'در انتظار بررسی' ? 'selected' : ''}>در انتظار بررسی</option>
+</select>
+</div>
+</div>
+<div>
+<h4 style="margin-bottom:15px; color:var(--warning);"><i class="fas fa-edit"></i> ویرایش سریع اطلاعات</h4>
+<div class="input-group"><label>مانده وام</label><input type="text" id="set_loanBalance" value="${m.loanBalance || 0}"></div>
+<div class="input-group"><label>موجودی تا این ماه</label><input type="text" id="set_totalBalance" value="${m.totalBalanceThisMonth || 0}"></div>
+<div class="input-group"><label>مقرری ماهانه</label><input type="text" id="set_monthlyAllowance" value="${m.monthlyAllowance || 0}"></div>
+</div>
+</div>
+<div style="margin-top:25px; display:flex; gap:10px; justify-content:flex-end;">
+<button class="btn-small danger-btn" onclick="closeModal()" style="padding:10px 20px;"><i class="fas fa-times"></i> انصراف</button>
+<button class="btn-small success-btn" onclick="saveProfileSettings(${mid})" style="padding:10px 20px;"><i class="fas fa-save"></i> ذخیره تنظیمات</button>
+</div>
+</div>
+</div>
+`;
+    document.getElementById('customModal')?.remove();
+    const d=document.createElement('div');d.id='customModal';d.innerHTML=htm;document.body.appendChild(d);
+}
+function saveProfileSettings(mid) {
+    const m = members.find(x => x.id === mid);
+    if (!m) return;
+    m.showLoanSection = document.getElementById('set_showLoan').checked;
+    m.showSavingsSection = document.getElementById('set_showSavings').checked;
+    m.showSmsSection = document.getElementById('set_showSms').checked;
+    m.accountStatus = document.getElementById('set_accountStatus').value;
+    m.loanBalance = parseNumber(document.getElementById('set_loanBalance').value);
+    m.totalBalanceThisMonth = parseNumber(document.getElementById('set_totalBalance').value);
+    m.monthlyAllowance = parseNumber(document.getElementById('set_monthlyAllowance').value);
+    saveMembers();
+    closeModal();
+    showToast('تنظیمات پروفایل با موفقیت ذخیره شد', 'success');
+    renderAdminPanel();
+}
+function filterMembersBySearch(query) {
+    if (!query || query.trim() === '') return members;
+    const q = normalizeInput(query.trim());
+    return members.filter(m => {
+        const u = getUserByMemberId(m.id);
+        const searchFields = [m.firstName || '', m.lastName || '', m.fullName || '', m.accountNumber || '', m.phone1 || '', m.phone2 || '', m.openDate || '', u?.username || ''].map(f => normalizeInput(String(f)));
+        return searchFields.some(f => f.includes(q));
+    });
+}
+function applyMembersSearch() {
+    const input = document.getElementById('adminMembersSearch');
+    if (input) {
+        adminSearchQuery = input.value;
+        renderAdminPanel();
+        setTimeout(() => {
+            const newInput = document.getElementById('adminMembersSearch');
+            if (newInput) { newInput.focus(); newInput.setSelectionRange(newInput.value.length, newInput.value.length); }
+        }, 50);
+    }
+}
+function hasMeetingsAccess() {
+    if (!currentUser || !currentUser.memberId) return false;
+    const m = members.find(x => x.id === currentUser.memberId);
+    if (!m) return false;
+    const financialData = getFinancialDataFromTransactions(m);
+    return financialData.smsMeetings === true;
+}
+function isCouncilMember() {
+    if (!currentUser || !currentUser.memberId) return false;
+    const m = members.find(x => x.id === currentUser.memberId);
+    return m && m.isCouncil === true;
+}
+function openMeetingsPage() {
+    if (!hasMeetingsAccess()) {
+        showToast('⛔ شما دسترسی به صفحه جلسات ندارید.', 'error', 5000);
+        return;
+    }
+    currentMeetingsTab = 'announcements';
+    renderMeetingsPage();
+}
+function backToMemberPanel() { renderMemberPanel(); }
+function switchMeetingsTab(tab) { currentMeetingsTab = tab; renderMeetingsPage(); }
+
+// ✅ تابع ساخت گردونه شانس با اعداد داخل کادر دایره
+function buildCoinWheelHTML() {
+    const colors = ['#fbbf24', '#f59e0b', '#d97706', '#b45309', '#fbbf24', '#f59e0b', '#d97706', '#b45309'];
+    let segmentsHtml = '';
+    const segmentAngle = 360 / COIN_WHEEL_PRIZES.length; // 45 درجه
+    
+    COIN_WHEEL_PRIZES.forEach((prize, index) => {
+        const rotation = index * segmentAngle;
+        segmentsHtml += `
+        <div class="coin-wheel-segment" style="background:${colors[index]};transform:rotate(${rotation}deg);">
+            <div class="segment-label">
+                <i class="fas fa-coins"></i> ${prize}
+            </div>
+        </div>`;
+    });
+    
+    return `
+    <div class="coin-wheel" id="coinWheel">
+        ${segmentsHtml}
+        <div class="coin-wheel-center"><i class="fas fa-coins"></i></div>
+    </div>
+    `;
+}
+
+function spinCoinWheel() {
+    if (!currentUser || !currentUser.memberId) return;
+    const memberId = currentUser.memberId;
+    const lastSpinDate = localStorage.getItem(`lastCoinWheelSpin_${memberId}`);
+    const today = new Date().toDateString();
+    if (lastSpinDate === today) {
+        showToast('⚠️ شما امروز قبلاً گردونه را چرخانده‌اید. فردا دوباره امتحان کنید!', 'warning', 5000);
+        return;
+    }
+    const wheel = document.getElementById('coinWheel');
+    const resultDiv = document.getElementById('coinWheelResult');
+    const spinBtn = document.getElementById('spinCoinWheelBtn');
+    if (!wheel || !resultDiv || !spinBtn) return;
+    spinBtn.disabled = true;
+    resultDiv.textContent = 'در حال چرخش...';
+    resultDiv.classList.remove('winner');
+    const winningIndex = Math.floor(Math.random() * COIN_WHEEL_PRIZES.length);
+    const winningPrize = COIN_WHEEL_PRIZES[winningIndex];
+    const segmentAngle = 360 / COIN_WHEEL_PRIZES.length;
+    const segmentCenter = winningIndex * segmentAngle + (segmentAngle / 2);
+    const extraSpins = 5;
+    const finalRotation = (360 * extraSpins) + (360 - segmentCenter);
+    wheel.style.transition = 'transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99)';
+    wheel.style.transform = `rotate(${finalRotation}deg)`;
+    setTimeout(() => {
+        const key = `coins_${memberId}`;
+        const currentCoins = parseInt(localStorage.getItem(key) || '0');
+        localStorage.setItem(key, currentCoins + winningPrize);
+        localStorage.setItem(`lastCoinWheelSpin_${memberId}`, today);
+        resultDiv.innerHTML = `🎉 تبریک! شما روی <strong style="color:#d97706;font-size:1.5rem;"><i class="fas fa-coins"></i> ${winningPrize} سکه</strong> ایستادید!`;
+        resultDiv.classList.add('winner');
+        showToast(`🎉 ${winningPrize} سکه به حساب شما اضافه شد!`, 'success', 5000);
+        updateCoinDisplay();
+        setTimeout(() => {
+            spinBtn.innerHTML = '<i class="fas fa-clock"></i> فردا دوباره امتحان کنید';
+        }, 1000);
+    }, 5100);
+}
+
+function councilReplyToMessage(msgId) {
+    const replyBox = document.getElementById(`council-reply-box-${msgId}`);
+    if (replyBox) replyBox.classList.toggle('active');
+}
+
+function sendCouncilReply(msgId) {
+    const text = document.getElementById(`council-reply-text-${msgId}`).value.trim();
+    if (!text) { showToast('متن پاسخ را وارد کنید', 'warning'); return; }
+    const msgs = getMessages();
+    const originalMsg = msgs.find(m => m.id === msgId);
+    if (!originalMsg) return;
+    const m = members.find(x => x.id === currentUser.memberId);
+    const senderName = `${m.firstName} ${m.lastName}`;
+    msgs.push({
+        id: Date.now(),
+        type: 'reply',
+        sender: currentUser.memberId,
+        senderName: senderName,
+        receiver: originalMsg.sender,
+        replyToId: msgId,
+        text: text,
+        date: new Date().toLocaleDateString('fa-IR') + ' ' + new Date().toLocaleTimeString('fa-IR', {hour: '2-digit', minute:'2-digit'}),
+        read: false,
+        isCouncilReply: true,
+        councilMemberId: currentUser.memberId
+    });
+    saveMessages(msgs);
+    showToast('✅ پاسخ شما با موفقیت ارسال شد', 'success');
+    renderMeetingsPage();
+}
+
+function handleCouncilBulkExcelUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!isCouncilMember()) { showToast('⛔ فقط اعضای شورا اجازه بارگذاری دارند', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const m = members.find(x => x.id === currentUser.memberId);
+        const uploaderName = `${m.firstName} ${m.lastName}`;
+        const fileSize = (file.size / 1024).toFixed(1) + ' KB';
+        let excelData = null;
+        try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, {type: 'array'});
+            excelData = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: ""});
+        } catch(err) { console.error('خطا در پردازش اکسل:', err); }
+        
+        // ✅ جایگزینی فایل قدیم با جدید (حذف فایل‌های قبلی با همان نوع)
+        let councilFiles = getCouncilFiles();
+        councilFiles = councilFiles.filter(f => f.type !== 'council_excel');
+        
+        councilFiles.push({
+            id: Date.now(), type: 'council_excel', name: file.name, size: fileSize,
+            uploader: uploaderName, date: new Date().toLocaleString('fa-IR'),
+            data: e.target.result, fileName: file.name, excelData: excelData
+        });
+        saveCouncilFiles(councilFiles);
+        showToast('✅ فایل اکسل جدید جایگزین شد', 'success');
+        renderMeetingsPage();
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function handleCouncilSummaryUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!isCouncilMember()) { showToast('⛔ فقط اعضای شورا اجازه بارگذاری دارند', 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const m = members.find(x => x.id === currentUser.memberId);
+        const uploaderName = `${m.firstName} ${m.lastName}`;
+        const fileSize = (file.size / 1024).toFixed(1) + ' KB';
+        let excelData = null;
+        try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, {type: 'array'});
+            excelData = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: ""});
+        } catch(err) { console.error('خطا در پردازش اکسل:', err); }
+        
+        // ✅ جایگزینی فایل قدیم با جدید
+        let councilFiles = getCouncilFiles();
+        councilFiles = councilFiles.filter(f => f.type !== 'summary');
+        
+        councilFiles.push({
+            id: Date.now(), type: 'summary', name: file.name, size: fileSize,
+            uploader: uploaderName, date: new Date().toLocaleString('fa-IR'),
+            data: e.target.result, fileName: file.name, excelData: excelData
+        });
+        saveCouncilFiles(councilFiles);
+        showToast('✅ خلاصه صورتحساب مالی بارگذاری شد', 'success');
+        renderMeetingsPage();
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+function renderMeetingsPage() {
+    if (!currentUser || currentUser.role !== 'member') { renderMemberPanel(); return; }
+    if (!hasMeetingsAccess()) {
+        document.getElementById('panelTitle').innerHTML = '<i class="fas fa-lock"></i> دسترسی محدود';
+        document.getElementById('dynamicContent').innerHTML = `
+<div class="meetings-panel">
+<div class="meetings-access-denied">
+<i class="fas fa-user-lock"></i>
+<h3>⛔ دسترسی به صفحه جلسات امکان‌پذیر نیست</h3>
+<p>کد جلسات شما در سیستم غیرفعال است.<br>برای فعال‌سازی، لطفاً با مدیریت صندوق تماس بگیرید.</p>
+<button class="btn-small info-btn" onclick="backToMemberPanel()" style="padding:12px 24px;font-size:1rem;">
+<i class="fas fa-arrow-right"></i> بازگشت به پنل شخصی
+</button>
+</div>
+</div>`;
+        return;
+    }
+    const m = members.find(x => x.id === currentUser.memberId);
+    const council = isCouncilMember();
+    document.getElementById('panelTitle').innerHTML = '<i class="fas fa-users-class"></i> صفحه جلسات صندوق';
+    let tabContent = '';
+    if (currentMeetingsTab === 'announcements') tabContent = renderMeetingsAnnouncements();
+    else if (currentMeetingsTab === 'upcoming') tabContent = renderMeetingsUpcoming();
+    else if (currentMeetingsTab === 'minutes') tabContent = renderMeetingsMinutes();
+    else if (currentMeetingsTab === 'gallery') tabContent = renderMeetingsGallery();
+    else if (currentMeetingsTab === 'council') tabContent = renderCouncilPanel();
+    const councilTabHtml = council ? `
+<button class="meetings-nav-btn ${currentMeetingsTab === 'council' ? 'active' : ''}" onclick="switchMeetingsTab('council')">
+<i class="fas fa-user-tie"></i> پنل شورا
+</button>
+` : '';
+    document.getElementById('dynamicContent').innerHTML = `
+<div class="meetings-panel">
+<div class="meetings-header">
+<h2><i class="fas fa-users-class"></i> صفحه جلسات صندوق اتحاد</h2>
+<p>خوش آمدید ${m?.firstName || ''} ${m?.lastName || ''} ${council ? '<span class="council-badge"><i class="fas fa-crown"></i> عضو شورا</span>' : ''}</p>
+<div class="meetings-nav">
+<button class="meetings-nav-btn ${currentMeetingsTab === 'announcements' ? 'active' : ''}" onclick="switchMeetingsTab('announcements')">
+<i class="fas fa-bullhorn"></i> اطلاعیه‌ها
+</button>
+<button class="meetings-nav-btn ${currentMeetingsTab === 'upcoming' ? 'active' : ''}" onclick="switchMeetingsTab('upcoming')">
+<i class="fas fa-calendar-plus"></i> جلسات آینده
+</button>
+<button class="meetings-nav-btn ${currentMeetingsTab === 'minutes' ? 'active' : ''}" onclick="switchMeetingsTab('minutes')">
+<i class="fas fa-file-alt"></i> صورت‌جلسات
+</button>
+<button class="meetings-nav-btn ${currentMeetingsTab === 'gallery' ? 'active' : ''}" onclick="switchMeetingsTab('gallery')">
+<i class="fas fa-images"></i> گالری تصاویر
+</button>
+${councilTabHtml}
+</div>
+</div>
+<div style="display:flex;justify-content:flex-start;margin-bottom:20px;">
+<button class="btn-small back-to-panel-btn" onclick="backToMemberPanel()">
+<i class="fas fa-arrow-right"></i> بازگشت به پنل شخصی
+</button>
+</div>
+${tabContent}
+</div>`;
+}
+
+function renderMeetingsAnnouncements() {
+    const meetings = getMeetings();
+    const announcements = meetings.filter(m => m.type === 'announcement').sort((a,b) => b.id - a.id);
+    if (announcements.length === 0) {
+        return `<div class="meetings-section"><h3><i class="fas fa-bullhorn"></i> اطلاعیه‌های جلسات</h3>
+<div class="meetings-empty"><i class="fas fa-bullhorn"></i><p>هنوز اطلاعیه‌ای منتشر نشده است</p></div></div>`;
+    }
+    let html = `<div class="meetings-section"><h3><i class="fas fa-bullhorn"></i> اطلاعیه‌های جلسات (${announcements.length})</h3>`;
+    announcements.forEach(a => {
+        html += `<div class="meeting-card"><div class="meeting-card-header"><div class="meeting-card-title"><i class="fas fa-bell" style="color:var(--warning)"></i> ${a.title || 'اطلاعیه'}</div><div class="meeting-card-date"><i class="far fa-clock"></i> ${a.date || ''}</div></div><div class="meeting-card-body">${a.content || ''}</div>${a.uploader ? `<div style="margin-top:10px;font-size:0.8rem;color:var(--gray-500);"><i class="fas fa-user"></i> بارگذاری شده توسط: ${a.uploader}</div>` : ''}</div>`;
+    });
+    html += `</div>`;
+    return html;
+}
+function renderMeetingsUpcoming() {
+    const meetings = getMeetings();
+    const upcoming = meetings.filter(m => m.type === 'upcoming').sort((a,b) => b.id - a.id);
+    if (upcoming.length === 0) {
+        return `<div class="meetings-section"><h3><i class="fas fa-calendar-plus"></i> جلسات آینده</h3>
+<div class="meetings-empty"><i class="fas fa-calendar-plus"></i><p>جلسه‌ای برنامه‌ریزی نشده است</p></div></div>`;
+    }
+    let html = `<div class="meetings-section"><h3><i class="fas fa-calendar-plus"></i> جلسات برنامه‌ریزی شده (${upcoming.length})</h3>`;
+    upcoming.forEach(u => {
+        html += `<div class="meeting-card"><div class="meeting-card-header"><div class="meeting-card-title"><i class="fas fa-calendar-day" style="color:var(--info)"></i> ${u.title || 'جلسه'}</div><div class="meeting-card-date"><i class="far fa-clock"></i> ${u.date || ''}</div></div><div class="meeting-card-body">${u.content || ''}</div><div class="meeting-card-footer">${u.location ? `<span><i class="fas fa-map-marker-alt"></i> ${u.location}</span>` : ''}${u.time ? `<span><i class="fas fa-clock"></i> ${u.time}</span>` : ''}</div>${u.uploader ? `<div style="margin-top:10px;font-size:0.8rem;color:var(--gray-500);"><i class="fas fa-user"></i> بارگذاری شده توسط: ${u.uploader}</div>` : ''}</div>`;
+    });
+    html += `</div>`;
+    return html;
+}
+function renderMeetingsMinutes() {
+    const meetings = getMeetings();
+    const minutes = meetings.filter(m => m.type === 'minutes').sort((a,b) => b.id - a.id);
+    if (minutes.length === 0) {
+        return `<div class="meetings-section"><h3><i class="fas fa-file-alt"></i> صورت‌جلسات</h3>
+<div class="meetings-empty"><i class="fas fa-file-alt"></i><p>هنوز صورت‌جلسه‌ای ثبت نشده است</p></div></div>`;
+    }
+    let html = `<div class="meetings-section"><h3><i class="fas fa-file-alt"></i> صورت‌جلسات (${minutes.length})</h3>`;
+    minutes.forEach(m => {
+        html += `<div class="meeting-card"><div class="meeting-card-header"><div class="meeting-card-title"><i class="fas fa-file-signature" style="color:var(--success)"></i> ${m.title || 'صورت‌جلسه'}</div><div class="meeting-card-date"><i class="far fa-clock"></i> ${m.date || ''}</div></div><div class="meeting-card-body">${m.content || ''}</div>${m.uploader ? `<div style="margin-top:10px;font-size:0.8rem;color:var(--gray-500);"><i class="fas fa-user"></i> بارگذاری شده توسط: ${m.uploader}</div>` : ''}</div>`;
+    });
+    html += `</div>`;
+    return html;
+}
+function renderMeetingsGallery() {
+    const meetings = getMeetings();
+    const gallery = meetings.filter(m => m.type === 'gallery').sort((a,b) => b.id - a.id);
+    if (gallery.length === 0) {
+        return `<div class="meetings-section"><h3><i class="fas fa-images"></i> گالری تصاویر جلسات</h3>
+<div class="meetings-empty"><i class="fas fa-images"></i><p>هنوز تصویری بارگذاری نشده است</p></div></div>`;
+    }
+    let html = `<div class="meetings-section"><h3><i class="fas fa-images"></i> گالری تصاویر (${gallery.length})</h3>`;
+    html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:15px;">`;
+    gallery.forEach(g => {
+        html += `<div class="meeting-card" style="padding:10px;">${g.image ? `<img src="${g.image}" style="width:100%;border-radius:12px;margin-bottom:10px;" alt="${g.title || ''}">` : '<div style="width:100%;height:150px;background:var(--gray-200);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gray-500);margin-bottom:10px;"><i class="fas fa-image" style="font-size:2rem;"></i></div>'}<div style="font-weight:700;font-size:0.9rem;color:var(--gray-800);">${g.title || 'تصویر'}</div><div style="font-size:0.75rem;color:var(--gray-500);margin-top:4px;">${g.date || ''}</div>${g.uploader ? `<div style="font-size:0.75rem;color:var(--gray-500);margin-top:4px;"><i class="fas fa-user"></i> ${g.uploader}</div>` : ''}</div>`;
+    });
+    html += `</div></div>`;
+    return html;
+}
+
+function buildExcelTableHTML(excelData) {
+    if (!excelData || excelData.length === 0) {
+        return `<div class="meetings-empty"><i class="fas fa-file-excel"></i><p>محتوای فایل قابل نمایش نیست</p></div>`;
+    }
+    let html = `<div class="council-excel-table-container"><table class="council-excel-table">`;
+    if (excelData.length > 0) {
+        html += `<thead><tr>`;
+        excelData[0].forEach((h, idx) => {
+            html += `<th>${h !== undefined && h !== null && h !== '' ? h : ('ستون ' + (idx + 1))}</th>`;
+        });
+        html += `</tr></thead>`;
+    }
+    html += `<tbody>`;
+    for (let i = 1; i < excelData.length; i++) {
+        if (!excelData[i] || excelData[i].length === 0) continue;
+        html += `<tr>`;
+        const maxCols = excelData[0].length;
+        for (let j = 0; j < maxCols; j++) {
+            const cell = excelData[i][j];
+            html += `<td>${cell !== undefined && cell !== null && cell !== '' ? cell : '---'}</td>`;
+        }
+        html += `</tr>`;
+    }
+    html += `</tbody></table></div>`;
+    return html;
+}
+
+function renderCouncilPanel() {
+    if (!isCouncilMember()) {
+        return `<div class="meetings-section"><div class="meetings-access-denied">
+<i class="fas fa-user-shield"></i>
+<h3>⛔ دسترسی به پنل شورا</h3>
+<p>فقط اعضای شورا می‌توانند به این بخش دسترسی داشته باشند.</p>
+</div></div>`;
+    }
+    const councilFiles = getCouncilFiles();
+    const msgs = getMessages();
+    const memberMsgs = msgs.filter(m => m.receiver === 'admin' || m.type === 'direct').sort((a,b) => b.id - a.id);
+    
+    // ✅ پیدا کردن فایل اکسل خلاصه مالی
+    const summaryFile = councilFiles.find(f => f.type === 'summary');
+    
+    return `
+<div class="council-header">
+<h3><i class="fas fa-crown"></i> پنل اختصاصی اعضای شورا</h3>
+<p>دسترسی ویژه به فایل‌ها، گزارش‌ها و پیام‌های اعضا</p>
+</div>
+<div class="council-section">
+<h3><i class="fas fa-chart-bar"></i> آمار کلی صندوق</h3>
+<div class="council-stats-grid">
+<div class="council-stat-item"><div class="stat-value">${members.length}</div><div class="stat-label">کل اعضا</div></div>
+<div class="council-stat-item"><div class="stat-value">${members.filter(m => (m.transactions || []).length > 0).length}</div><div class="stat-label">اعضای فعال</div></div>
+<div class="council-stat-item"><div class="stat-value">${memberMsgs.length}</div><div class="stat-label">پیام‌های اعضا</div></div>
+<div class="council-stat-item"><div class="stat-value">${councilFiles.length}</div><div class="stat-label">فایل‌های شورا</div></div>
+</div>
+</div>
+
+<div class="council-section">
+<h3><i class="fas fa-file-excel"></i> بارگذاری فایل اکسل صورتحساب کلی اعضا</h3>
+<p style="color:var(--gray-600);margin-bottom:15px;font-size:0.9rem;">
+<i class="fas fa-info-circle" style="color:var(--info)"></i>
+با بارگذاری فایل اکسل، صورتحساب تمام اعضا به‌روزرسانی می‌شود و محتوای فایل در پایین صفحه قابل مشاهده خواهد بود.
+</p>
+<div style="margin-bottom:15px; background: linear-gradient(145deg, rgba(251,191,36,0.1), rgba(245,158,11,0.1)); padding: 15px; border-radius: 12px; border: 1px dashed #fbbf24;">
+<input type="file" id="councilBulkExcelFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleCouncilBulkExcelUpload(event)">
+<button class="btn-small upload-all-btn" onclick="document.getElementById('councilBulkExcelFile').click()" style="padding:12px 24px;font-size:0.95rem;">
+<i class="fas fa-sync-alt"></i> بارگذاری و بروزرسانی از فایل اکسل
+</button>
+<p style="margin-top:10px;color:var(--gray-600);font-size:0.8rem;">
+<i class="fas fa-info-circle" style="color:var(--info)"></i>
+شماره حساب‌های فعال: <strong style="color:#d97706">${members.map(m=>m.accountNumber).filter(Boolean).join(' | ')||'هیچ'}</strong>
+</p>
+</div>
+
+${summaryFile ? `
+<div class="council-excel-viewer">
+<div class="council-excel-viewer-header">
+<h4><i class="fas fa-file-invoice-dollar"></i> خلاصه مالی بارگذاری شده</h4>
+<div class="council-excel-viewer-meta">
+<span><i class="fas fa-file"></i> ${summaryFile.name}</span>
+<span><i class="fas fa-user"></i> ${summaryFile.uploader}</span>
+<span><i class="fas fa-clock"></i> ${summaryFile.date}</span>
+<span><i class="fas fa-weight-hanging"></i> ${summaryFile.size}</span>
+</div>
+</div>
+${summaryFile.excelData ? buildExcelTableHTML(summaryFile.excelData) : '<div class="meetings-empty"><i class="fas fa-exclamation-circle"></i><p>محتوای فایل قابل نمایش نیست</p></div>'}
+</div>
+` : `
+<div style="margin-top:15px;padding:20px;background:rgba(251,191,36,0.1);border-radius:12px;text-align:center;color:var(--gray-600);">
+<i class="fas fa-info-circle" style="color:#d97706;font-size:1.5rem;margin-bottom:10px;display:block;"></i>
+<p>هنوز فایلی بارگذاری نشده است. با بارگذاری فایل اکسل، محتوای آن در اینجا نمایش داده می‌شود.</p>
+</div>
+`}
+</div>
+
+<!-- ✅ بخش پیام‌ها با نمایش نام کامل پاسخ‌دهنده برای شورا -->
+<div class="council-section">
+<h3><i class="fas fa-inbox"></i> پیام‌های ارسالی اعضا به مدیر (${memberMsgs.length})</h3>
+<p style="color:var(--gray-600);margin-bottom:15px;font-size:0.9rem;">
+<i class="fas fa-info-circle" style="color:var(--info)"></i>
+تمام پیام‌هایی که اعضا برای مدیر ارسال کرده‌اند. اعضای شورا می‌توانند به این پیام‌ها پاسخ دهند و نام پاسخ‌دهنده برای سایر اعضای شورا نمایش داده می‌شود.
+</p>
+${memberMsgs.length === 0 ? `
+<div class="meetings-empty" style="padding:30px;">
+<i class="fas fa-envelope-open-text" style="font-size:2.5rem;"></i>
+<p>هنوز پیامی از اعضا دریافت نشده است</p>
+</div>
+` : `
+<div style="max-height:600px;overflow-y:auto;">
+${memberMsgs.map(msg => {
+    const councilReplies = msgs.filter(r => r.replyToId === msg.id && r.isCouncilReply === true);
+    return `
+<div class="council-message-item">
+<div class="council-message-header">
+<div class="council-message-sender"><i class="fas fa-user-circle"></i> ${msg.senderName}</div>
+<div class="council-message-date"><i class="far fa-clock"></i> ${msg.date}</div>
+</div>
+<div class="council-message-text">${msg.text}</div>
+
+${councilReplies.length > 0 ? `
+<div style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--gray-200);">
+<div style="font-size:0.85rem;color:var(--gray-600);margin-bottom:8px;font-weight:600;"><i class="fas fa-reply"></i> پاسخ‌های شورا:</div>
+${councilReplies.map(reply => {
+    const replyMember = members.find(mem => mem.id === reply.councilMemberId);
+    const replyMemberName = replyMember ? `${replyMember.firstName} ${replyMember.lastName}` : reply.senderName;
+    return `
+<div style="background:rgba(59,130,246,0.1);border-right:3px solid #3b82f6;padding:10px;border-radius:8px;margin-bottom:8px;">
+<div style="font-size:0.8rem;color:#2563eb;font-weight:700;margin-bottom:4px;">
+<i class="fas fa-user-tie"></i> ${replyMemberName}
+<span style="font-size:0.7rem;color:var(--gray-500);margin-right:8px;">${reply.date}</span>
+</div>
+<div style="color:var(--gray-700);font-size:0.9rem;">${reply.text}</div>
+</div>
+`;
+}).join('')}
+</div>
+` : ''}
+
+<div style="margin-top:10px;">
+<button class="btn-small info-btn" onclick="councilReplyToMessage(${msg.id})">
+<i class="fas fa-reply"></i> پاسخ به این پیام
+</button>
+</div>
+<div id="council-reply-box-${msg.id}" class="inbox-reply-box" style="margin-top:10px;">
+<textarea id="council-reply-text-${msg.id}" class="msg-textarea" placeholder="پاسخ خود را اینجا بنویسید..." rows="3"></textarea>
+<div class="msg-actions" style="margin-top:10px;">
+<button class="btn-small success-btn" onclick="sendCouncilReply(${msg.id})"><i class="fas fa-paper-plane"></i> ارسال پاسخ</button>
+<button class="btn-small danger-btn" onclick="councilReplyToMessage(${msg.id})"><i class="fas fa-times"></i> انصراف</button>
+</div>
+</div>
+</div>
+`;
+}).join('')}
+</div>
+`}
+</div>
+
+<div class="council-section">
+<h3><i class="fas fa-plus-circle"></i> بارگذاری اطلاعیه، تاریخ جلسه و موارد دیگر</h3>
+<p style="color:var(--gray-600);margin-bottom:15px;font-size:0.9rem;">
+<i class="fas fa-info-circle" style="color:var(--info)"></i>
+اعضای شورا می‌توانند اطلاعیه، تاریخ جلسه، صورتحساب و سایر موارد را با نام خود بارگذاری کنند.
+</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+<div class="input-group">
+<label><i class="fas fa-tag"></i> نوع محتوا</label>
+<select id="councilContentType">
+<option value="announcement">اطلاعیه</option>
+<option value="upcoming">جلسه آینده</option>
+<option value="minutes">صورت‌جلسه</option>
+<option value="gallery">تصویر گالری</option>
+</select>
+</div>
+<div class="input-group">
+<label><i class="fas fa-heading"></i> عنوان</label>
+<input type="text" id="councilContentTitle" placeholder="عنوان">
+</div>
+<div class="input-group">
+<label><i class="fas fa-calendar"></i> تاریخ</label>
+<input type="text" id="councilContentDate" placeholder="1403/09/15">
+</div>
+<div class="input-group">
+<label><i class="fas fa-clock"></i> ساعت (اختیاری)</label>
+<input type="text" id="councilContentTime" placeholder="18:00">
+</div>
+</div>
+<div class="input-group">
+<label><i class="fas fa-map-marker-alt"></i> مکان (اختیاری)</label>
+<input type="text" id="councilContentLocation" placeholder="سالن اجتماعات">
+</div>
+<div class="input-group">
+<label><i class="fas fa-align-right"></i> متن / توضیحات</label>
+<textarea id="councilContentText" class="msg-textarea" rows="4" placeholder="متن..."></textarea>
+</div>
+<button class="btn-small success-btn" onclick="addCouncilContent()" style="padding:12px 24px;font-size:1rem;">
+<i class="fas fa-plus"></i> بارگذاری با نام من
+</button>
+</div>
+`;
+}
+
+function addCouncilContent() {
+    if (!isCouncilMember()) { showToast('⛔ فقط اعضای شورا اجازه بارگذاری دارند', 'error'); return; }
+    const type = document.getElementById('councilContentType').value;
+    const title = document.getElementById('councilContentTitle').value.trim();
+    const date = document.getElementById('councilContentDate').value.trim();
+    const time = document.getElementById('councilContentTime').value.trim();
+    const location = document.getElementById('councilContentLocation').value.trim();
+    const content = document.getElementById('councilContentText').value.trim();
+    if (!title) { showToast('لطفاً عنوان را وارد کنید', 'warning'); return; }
+    const m = members.find(x => x.id === currentUser.memberId);
+    const uploaderName = `${m.firstName} ${m.lastName} (شورا)`;
+    const meetings = getMeetings();
+    meetings.push({
+        id: Date.now(), type, title, date, time, location, content,
+        uploader: uploaderName, createdAt: new Date().toLocaleString('fa-IR')
+    });
+    saveMeetings(meetings);
+    showToast('✅ با موفقیت بارگذاری شد', 'success');
+    renderMeetingsPage();
+}
+
+function downloadCouncilFile(fileId) {
+    const councilFiles = getCouncilFiles();
+    const file = councilFiles.find(f => f.id === fileId);
+    if (!file) { showToast('فایل یافت نشد', 'error'); return; }
+    const link = document.createElement('a');
+    link.href = file.data;
+    link.download = file.fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('✅ دانلود شروع شد', 'success');
+}
+function deleteCouncilFile(fileId) {
+    if (!isCouncilMember()) { showToast('⛔ فقط اعضای شورا اجازه حذف دارند', 'error'); return; }
+    if (!confirm('آیا از حذف این فایل اطمینان دارید؟')) return;
+    let councilFiles = getCouncilFiles();
+    councilFiles = councilFiles.filter(f => f.id !== fileId);
+    saveCouncilFiles(councilFiles);
+    showToast('✅ فایل حذف شد', 'success');
+    renderMeetingsPage();
+}
+function openMeetingsAdmin() { renderMeetingsAdminPanel(); }
+function renderMeetingsAdminPanel() {
+    const meetings = getMeetings();
+    const membersWithAccess = members.filter(m => {
+        const fd = getFinancialDataFromTransactions(m);
+        return fd.smsMeetings === true;
+    });
+    const councilMembers = members.filter(m => m.isCouncil === true);
+    document.getElementById('panelTitle').innerHTML = '<i class="fas fa-users-cog"></i> مدیریت جلسات';
+    
+    // ✅ جمع‌آوری تمام پاسخ‌های شورا برای نمایش به مدیر
+    const allMsgs = getMessages();
+    const councilRepliesForAdmin = allMsgs.filter(m => m.isCouncilReply === true).sort((a,b) => b.id - a.id);
+    
+    let councilRepliesHtml = '';
+    if (councilRepliesForAdmin.length > 0) {
+        councilRepliesHtml = `
+<div class="council-section">
+<h3><i class="fas fa-reply-all"></i> پاسخ‌های اعضای شورا به پیام‌ها</h3>
+<div style="max-height:500px;overflow-y:auto;">
+${councilRepliesForAdmin.map(reply => {
+    const replyMember = members.find(mem => mem.id === reply.councilMemberId);
+    const replyMemberName = replyMember ? `${replyMember.firstName} ${replyMember.lastName}` : reply.senderName;
+    const originalMsg = allMsgs.find(m => m.id === reply.replyToId);
+    return `
+<div style="background:rgba(59,130,246,0.1);border-right:3px solid #3b82f6;padding:12px;border-radius:8px;margin-bottom:10px;">
+<div style="font-size:0.85rem;color:#2563eb;font-weight:700;margin-bottom:6px;">
+<i class="fas fa-user-tie"></i> پاسخ دهنده: <strong>${replyMemberName}</strong>
+<span style="font-size:0.75rem;color:var(--gray-500);margin-right:10px;">${reply.date}</span>
+</div>
+<div style="font-size:0.8rem;color:var(--gray-600);margin-bottom:4px;">
+<i class="fas fa-quote-left"></i> در پاسخ به پیام: ${originalMsg ? originalMsg.senderName : 'نامشخص'}
+</div>
+<div style="color:var(--gray-700);font-size:0.95rem;line-height:1.6;">${reply.text}</div>
+</div>
+`;
+}).join('')}
+</div>
+</div>
+`;
+    }
+    
+    document.getElementById('dynamicContent').innerHTML = `
+<div class="admin-panel">
+<div class="meetings-header">
+<h2><i class="fas fa-users-cog"></i> مدیریت جلسات صندوق</h2>
+<p>مدیریت کامل جلسات، اطلاعیه‌ها و دسترسی اعضا</p>
+<div class="meetings-nav">
+<button class="btn-small back-to-panel-btn" onclick="renderAdminPanel()" style="margin:0;">
+<i class="fas fa-arrow-right"></i> بازگشت به پنل مدیریت
+</button>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-bottom:25px;">
+<div class="user-info-card" style="background:linear-gradient(145deg,rgba(139,92,246,0.1),rgba(167,155,252,0.1));border-top:4px solid var(--secondary);">
+<div class="user-info-item" style="background:transparent;box-shadow:none;border:none;">
+<i class="fas fa-users-class" style="color:var(--secondary);font-size:1.5rem;"></i>
+<div><div style="font-size:0.8rem;color:var(--gray-600);">کل جلسات</div><div style="font-size:1.5rem;font-weight:800;color:var(--secondary);">${meetings.length}</div></div>
+</div>
+</div>
+<div class="user-info-card" style="background:linear-gradient(145deg,rgba(16,185,129,0.1),rgba(52,211,153,0.1));border-top:4px solid var(--success);">
+<div class="user-info-item" style="background:transparent;box-shadow:none;border:none;">
+<i class="fas fa-user-check" style="color:var(--success);font-size:1.5rem;"></i>
+<div><div style="font-size:0.8rem;color:var(--gray-600);">دسترسی جلسات</div><div style="font-size:1.5rem;font-weight:800;color:var(--success);">${membersWithAccess.length}</div></div>
+</div>
+</div>
+<div class="user-info-card" style="background:linear-gradient(145deg,rgba(245,158,11,0.1),rgba(251,191,36,0.1));border-top:4px solid var(--warning);">
+<div class="user-info-item" style="background:transparent;box-shadow:none;border:none;">
+<i class="fas fa-crown" style="color:var(--warning);font-size:1.5rem;"></i>
+<div><div style="font-size:0.8rem;color:var(--gray-600);">اعضای شورا</div><div style="font-size:1.5rem;font-weight:800;color:var(--warning);">${councilMembers.length}</div></div>
+</div>
+</div>
+</div>
+${councilRepliesHtml}
+<div class="meetings-section" style="border:2px solid #fbbf24;">
+<h3 style="color:#b45309;"><i class="fas fa-crown"></i> مدیریت اعضای شورا (${councilMembers.length} نفر)</h3>
+${councilMembers.length === 0 ? `
+<div class="meetings-empty" style="padding:30px;">
+<i class="fas fa-user-shield" style="font-size:2.5rem;"></i>
+<p>هنوز عضوی به عنوان عضو شورا تعیین نشده است</p>
+</div>
+` : `
+<div class="member-list" style="margin-top:15px;"><table><thead><tr>
+<th>نام</th><th>نام خانوادگی</th><th>شماره حساب</th><th>تلفن</th><th>عملیات</th>
+</tr></thead><tbody>
+${councilMembers.map(m => `
+<tr>
+<td><strong>${m.firstName || '---'}</strong> <span class="council-badge"><i class="fas fa-crown"></i> شورا</span></td>
+<td>${m.lastName || '---'}</td>
+<td>${m.accountNumber || '---'}</td>
+<td>${m.phone1 || '---'}</td>
+<td><button class="btn-small danger-btn" onclick="toggleCouncilMembership(${m.id})"><i class="fas fa-user-minus"></i> خروج از شورا</button></td>
+</tr>
+`).join('')}
+</tbody></table></div>
+`}
+</div>
+<div class="meetings-section">
+<h3><i class="fas fa-user-check"></i> اعضای دارای دسترسی به جلسات (${membersWithAccess.length} نفر)</h3>
+${membersWithAccess.length === 0 ? `
+<div class="meetings-empty"><i class="fas fa-user-slash"></i><p>هیچ عضوی دسترسی به جلسات ندارد</p></div>
+` : `
+<div class="member-list" style="margin-top:15px;"><table><thead><tr>
+<th>نام</th><th>نام خانوادگی</th><th>شماره حساب</th><th>تلفن</th><th>عضو شورا</th><th>عملیات</th>
+</tr></thead><tbody>
+${membersWithAccess.map(m => `
+<tr>
+<td><strong>${m.firstName || '---'}</strong></td>
+<td>${m.lastName || '---'}</td>
+<td>${m.accountNumber || '---'}</td>
+<td>${m.phone1 || '---'}</td>
+<td>${m.isCouncil ? '<span class="council-badge"><i class="fas fa-crown"></i> بله</span>' : '<span style="color:var(--gray-500);">خیر</span>'}</td>
+<td>
+<div style="display:flex;gap:5px;flex-wrap:wrap;">
+<button class="btn-small ${m.isCouncil ? 'danger-btn' : 'success-btn'}" onclick="toggleCouncilMembership(${m.id})">
+<i class="fas ${m.isCouncil ? 'fa-user-minus' : 'fa-crown'}"></i> ${m.isCouncil ? 'خروج از شورا' : 'عضو شورا'}
+</button>
+<button class="btn-small danger-btn" onclick="toggleMemberMeetingsAccess(${m.id})">
+<i class="fas fa-user-minus"></i> غیرفعال‌سازی جلسات
+</button>
+</div>
+</td>
+</tr>
+`).join('')}
+</tbody></table></div>
+`}
+</div>
+<div class="meetings-section">
+<h3><i class="fas fa-plus-circle"></i> افزودن جلسه جدید</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+<div class="input-group"><label><i class="fas fa-tag"></i> نوع محتوا</label>
+<select id="newMeetingType">
+<option value="announcement">اطلاعیه</option>
+<option value="upcoming">جلسه آینده</option>
+<option value="minutes">صورت‌جلسه</option>
+<option value="gallery">تصویر گالری</option>
+</select>
+</div>
+<div class="input-group"><label><i class="fas fa-heading"></i> عنوان</label><input type="text" id="newMeetingTitle" placeholder="عنوان"></div>
+<div class="input-group"><label><i class="fas fa-calendar"></i> تاریخ</label><input type="text" id="newMeetingDate" placeholder="1403/09/15"></div>
+<div class="input-group"><label><i class="fas fa-clock"></i> ساعت</label><input type="text" id="newMeetingTime" placeholder="18:00"></div>
+</div>
+<div class="input-group"><label><i class="fas fa-map-marker-alt"></i> مکان</label><input type="text" id="newMeetingLocation" placeholder="سالن اجتماعات"></div>
+<div class="input-group"><label><i class="fas fa-align-right"></i> متن</label><textarea id="newMeetingContent" class="msg-textarea" rows="4" placeholder="متن..."></textarea></div>
+<button class="btn-small success-btn" onclick="addNewMeeting()" style="padding:12px 24px;font-size:1rem;"><i class="fas fa-plus"></i> افزودن</button>
+</div>
+<div class="meetings-section">
+<h3><i class="fas fa-list"></i> جلسات منتشر شده (${meetings.length})</h3>
+${meetings.length === 0 ? `
+<div class="meetings-empty"><i class="fas fa-inbox"></i><p>هنوز جلسه‌ای ثبت نشده است</p></div>
+` : `
+<div style="display:flex;flex-direction:column;gap:12px;">
+${meetings.sort((a,b) => b.id - a.id).map(m => `
+<div class="meeting-card">
+<div class="meeting-card-header">
+<div class="meeting-card-title">
+<i class="fas ${m.type === 'announcement' ? 'fa-bullhorn' : m.type === 'upcoming' ? 'fa-calendar-plus' : m.type === 'minutes' ? 'fa-file-alt' : 'fa-images'}" style="color:var(--secondary)"></i>
+${m.title || 'بدون عنوان'}
+${m.uploader ? `<span style="font-size:0.8rem;color:var(--gray-500);margin-right:10px;"><i class="fas fa-user"></i> ${m.uploader}</span>` : ''}
+<span class="badge" style="margin-right:10px;">${m.type === 'announcement' ? 'اطلاعیه' : m.type === 'upcoming' ? 'جلسه آینده' : m.type === 'minutes' ? 'صورت‌جلسه' : 'گالری'}</span>
+</div>
+<div class="meeting-card-date"><i class="far fa-clock"></i> ${m.date || '---'}</div>
+</div>
+<div class="meeting-card-body">${m.content || 'بدون متن'}</div>
+<div style="margin-top:12px;"><button class="btn-small danger-btn" onclick="deleteMeeting(${m.id})"><i class="fas fa-trash"></i> حذف</button></div>
+</div>
+`).join('')}
+</div>
+`}
+</div>
+</div>`;
+}
+function addNewMeeting() {
+    const type = document.getElementById('newMeetingType').value;
+    const title = document.getElementById('newMeetingTitle').value.trim();
+    const date = document.getElementById('newMeetingDate').value.trim();
+    const time = document.getElementById('newMeetingTime').value.trim();
+    const location = document.getElementById('newMeetingLocation').value.trim();
+    const content = document.getElementById('newMeetingContent').value.trim();
+    if (!title) { showToast('لطفاً عنوان را وارد کنید', 'warning'); return; }
+    const meetings = getMeetings();
+    meetings.push({ id: Date.now(), type, title, date, time, location, content, uploader: 'مدیریت صندوق', createdAt: new Date().toLocaleString('fa-IR') });
+    saveMeetings(meetings);
+    showToast('✅ جلسه اضافه شد', 'success');
+    renderMeetingsAdminPanel();
+}
+function deleteMeeting(id) {
+    if (!confirm('آیا از حذف این مورد اطمینان دارید؟')) return;
+    let meetings = getMeetings();
+    meetings = meetings.filter(m => m.id !== id);
+    saveMeetings(meetings);
+    showToast('✅ حذف شد', 'success');
+    renderMeetingsAdminPanel();
+}
+function toggleMemberMeetingsAccess(memberId) {
+    const m = members.find(x => x.id === memberId);
+    if (!m) return;
+    if (!confirm(`آیا از غیرفعال کردن دسترسی جلسات برای ${m.firstName} ${m.lastName} اطمینان دارید؟`)) return;
+    m.smsMeetings = false;
+    saveMembers();
+    showToast('✅ دسترسی جلسات غیرفعال شد', 'success');
+    renderMeetingsAdminPanel();
+}
+function toggleCouncilMembership(memberId) {
+    const m = members.find(x => x.id === memberId);
+    if (!m) return;
+    const currentStatus = m.isCouncil === true;
+    const action = currentStatus ? 'خروج' : 'عضویت';
+    if (!confirm(`آیا از ${action} ${m.firstName} ${m.lastName} ${currentStatus ? 'از' : 'به'} شورا اطمینان دارید؟`)) return;
+    m.isCouncil = !currentStatus;
+    saveMembers();
+    showToast(`✅ ${m.firstName} ${m.lastName} ${currentStatus ? 'از شورا خارج شد' : 'به شورا اضافه شد'}`, 'success');
+    renderMeetingsAdminPanel();
+}
+function renderAdminPanel(){
+    document.getElementById('panelTitle').innerHTML='<i class="fas fa-crown"></i> پنل مدیریت';
+    updateCoinDisplay();
+    updateNotificationBell();
+    updateDateTime();
+    const msgs = getMessages();
+    const memberMsgs = msgs.filter(m => m.receiver === 'admin' || m.type === 'direct').sort((a,b) => b.id - a.id);
+    let inboxHtml = '';
+    if (memberMsgs.length === 0) {
+        inboxHtml = `<div class="empty-state" style="padding:30px"><i class="fas fa-envelope-open-text" style="font-size:2.5rem"></i><p>هنوز پیامی از اعضا دریافت نشده است</p></div>`;
+    } else {
+        inboxHtml = `<div class="inbox-list">`;
+        memberMsgs.forEach(msg => {
+            inboxHtml += `<div class="inbox-item"><div class="inbox-header"><div class="inbox-sender"><i class="fas fa-user-circle"></i> ${msg.senderName}</div><div class="inbox-date"><i class="far fa-clock"></i> ${msg.date}</div></div><div class="inbox-text">${msg.text}</div><button class="btn-small info-btn" onclick="toggleReplyBox(${msg.id})"><i class="fas fa-reply"></i> پاسخ</button><button class="delete-msg-btn" onclick="deleteMessage(${msg.id})" title="حذف"><i class="fas fa-trash"></i></button><div id="reply-box-${msg.id}" class="inbox-reply-box"><textarea id="reply-text-${msg.id}" class="msg-textarea" placeholder="پاسخ..." rows="3"></textarea><div class="msg-actions"><button class="btn-small success-btn" onclick="sendAdminReply(${msg.id})"><i class="fas fa-paper-plane"></i> ارسال</button><button class="btn-small danger-btn" onclick="toggleReplyBox(${msg.id})"><i class="fas fa-times"></i> انصراف</button></div></div></div>`;
+        });
+        inboxHtml += `</div>`;
+    }
+    const lastLoginHtml = `<div class="last-login-box"><h4><i class="fas fa-history"></i> آخرین ورود اعضا</h4><div class="last-login-list">${members.map(m => `<div class="last-login-item"><div class="name">${m.firstName} ${m.lastName}</div><div class="time">${m.lastLoginTime || 'هرگز'}</div></div>`).join('')}</div></div>`;
+    const filteredMembers = filterMembersBySearch(adminSearchQuery);
+    let h=`<div class="admin-panel">
+${renderLogoManagement()}
+<div class="msg-composer"><h3><i class="fas fa-bullhorn"></i> ارسال پیام همگانی</h3><textarea id="broadcastText" class="msg-textarea" placeholder="پیام مهم..."></textarea><div class="msg-actions"><button class="btn-small success-btn" onclick="sendBroadcast()"><i class="fas fa-paper-plane"></i> ارسال به همه</button></div></div>
+<div class="section-title"><i class="fas fa-file-excel"></i> مدیریت فایل‌های اکسل</div>
+<div style="margin-bottom:25px; background: linear-gradient(145deg, rgba(99,102,241,0.05), rgba(139,92,246,0.05)); padding: 20px; border-radius: 16px; border: 1px dashed var(--primary);">
+<input type="file" id="bulkExcelFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleBulkFileSelect(event)">
+<button class="btn upload-all-btn" onclick="document.getElementById('bulkExcelFile').click()"><i class="fas fa-sync-alt"></i> بروزرسانی هوشمند از فایل اکسل</button>
+<p style="margin-top:12px;color:var(--gray-600);font-size:0.85rem;"><i class="fas fa-info-circle" style="color:var(--info)"></i> شماره حساب‌های فعال: <strong style="color:var(--primary)">${members.map(m=>m.accountNumber).filter(Boolean).join(' | ')||'هیچ'}</strong></p>
+</div>
+<div class="section-title"><i class="fas fa-inbox"></i> صندوق پیام‌های اعضا</div>
+${inboxHtml}
+${lastLoginHtml}
+<div class="section-title" style="margin-top:40px">
+<i class="fas fa-users"></i> مدیریت اعضا (${members.length})
+<div style="margin-right:auto; display:flex; gap:8px; flex-wrap:wrap;">
+<button class="btn-small meeting-btn" onclick="openMeetingsAdmin()"><i class="fas fa-users-cog"></i> مدیریت جلسات</button>
+<button class="btn-small info-btn" onclick="resetAllPasswordsToAccountNumber()"><i class="fas fa-key"></i> رمز = شماره حساب</button>
+<button class="btn-small danger-btn" onclick="resetAllMembersCoins()"><i class="fas fa-sync"></i> ریست همه سکه‌ها</button>
+<button class="btn-small danger-btn" onclick="deleteAllMembers()" style="background:linear-gradient(180deg,#dc2626 0%,#991b1b 100%)!important;"><i class="fas fa-user-slash"></i> حذف تمام اعضا</button>
+</div>
+</div>
+<div class="members-search-bar"><div class="search-input-wrap"><i class="fas fa-search search-icon"></i><input type="text" id="adminMembersSearch" placeholder="جستجو..." value="${adminSearchQuery || ''}" oninput="applyMembersSearch()"></div><div class="search-count"><i class="fas fa-filter"></i> ${filteredMembers.length} از ${members.length} عضو</div></div>
+<div class="member-list"><table><thead><tr><th>عملیات</th><th>نام</th><th>نام خانوادگی</th><th>کاربری</th><th>رمز</th><th>شماره حساب</th><th>تلفن 1</th><th>تلفن 2</th><th>تاریخ افتتاح</th><th>تراکنش</th></tr></thead><tbody>`;
+    if (filteredMembers.length === 0) {
+        h += `<tr><td colspan="10" style="text-align:center; padding:30px; color:var(--gray-500);"><i class="fas fa-search" style="font-size:2rem; margin-bottom:10px; display:block;"></i>${members.length === 0 ? 'هیچ عضوی وجود ندارد' : 'یافت نشد'}</td></tr>`;
+    } else {
+        filteredMembers.forEach(m=>{
+            const u=getUserByMemberId(m.id);
+            const txCount = (m.transactions || []).length;
+            h+=`<tr><td><div class="action-buttons"><input type="file" id="file_${m.id}" style="display:none" accept=".xlsx,.xls,.csv" onchange="handleMemberFileSelect(event,${m.id})"><button class="btn-small info-btn" onclick="document.getElementById('file_${m.id}').click()" title="آپلود اکسل"><i class="fas fa-upload"></i></button><button class="btn-small edit-btn" onclick="openFullEditMember(${m.id})" title="ویرایش"><i class="fas fa-user-edit"></i></button><button class="btn-small info-btn" onclick="viewMemberTransactions(${m.id})" title="صورتحساب"><i class="fas fa-eye"></i></button><button class="btn-small info-btn" onclick="openAdminPrivateMsg(${m.id})" title="پیام"><i class="fas fa-envelope"></i></button><button class="btn-small settings-btn" onclick="openProfileSettings(${m.id})" title="تنظیمات"><i class="fas fa-cog"></i></button><button class="btn-small reset-coin-btn" onclick="resetMemberCoins(${m.id})" title="ریست سکه"><i class="fas fa-sync"></i></button><button class="btn-small danger-btn" onclick="clearMemberTransactions(${m.id})" title="پاک کردن صورتحساب" ${txCount === 0 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}><i class="fas fa-eraser"></i></button><button class="btn-small danger-btn" onclick="deleteMemberById(${m.id})" title="حذف"><i class="fas fa-trash"></i></button></div><div id="ec_${m.id}"></div></td><td><strong>${m.firstName||'---'}</strong>${m.isCouncil ? ' <span class="council-badge"><i class="fas fa-crown"></i></span>' : ''}</td><td>${m.lastName||'---'}</td><td id="un_${m.id}">${u?.username||'---'}</td><td id="pw_${m.id}" class="password-dots" onclick="togglePasswordView(${m.id})">••••••</td><td>${m.accountNumber||'---'}</td><td>${m.phone1||'---'}</td><td>${m.phone2||'---'}</td><td>${m.openDate||'---'}</td><td><span class="badge">${txCount}</span></td></tr>`;
+        });
+    }
+    document.getElementById('dynamicContent').innerHTML=h+`</tbody></table></div></div>`;
+    actualPasswords={};members.forEach(m=>{const u=getUserByMemberId(m.id);if(u)actualPasswords[m.id]=u.password;});
+}
+function handleBulkFileSelect(event){const f=event.target.files[0];if(f)uploadBulkExcelForAllMembers(f);}
+function handleMemberFileSelect(event,mid){const f=event.target.files[0];if(f)uploadExcelForMember(mid,f);}
+function forgotPassword(){
+    const u=document.getElementById('loginUsername').value.trim();
+    document.getElementById('loginError').classList.remove('show');document.getElementById('forgotSuccess').classList.remove('show');
+    if(!u){document.getElementById('loginError').innerHTML='نام کاربری را وارد کنید';document.getElementById('loginError').classList.add('show');return;}
+    const user=users.find(x=>x.username===u&&x.role==='member');
+    if(!user){document.getElementById('loginError').innerHTML='نام کاربری یافت نشد';document.getElementById('loginError').classList.add('show');return;}
+    user.password='1234';saveUsers();
+    document.getElementById('forgotSuccess').innerHTML=`رمز ${u} به 1234 تغییر یافت`;document.getElementById('forgotSuccess').classList.add('show');
+}
+function updatePasswordStrength(p){
+    const c=document.getElementById('passwordStrength');if(!p){c.innerHTML='';return;}
+    let s=0;if(p.length>=6)s++;if(p.length>=8)s++;if(/[a-z]/.test(p))s++;if(/[A-Z]/.test(p))s++;if(/[0-9]/.test(p))s++;if(/[^a-zA-Z0-9]/.test(p))s++;
+    const l=s<=2?'ضعیف':s<=4?'متوسط':'قوی',cl=s<=2?'strength-weak':s<=4?'strength-medium':'strength-strong';
+    c.className=`password-strength ${cl}`;c.innerHTML=`<span>${l}</span><div class="strength-bar"><div class="strength-bar-fill"></div></div>`;
+}
+function changeForcedPassword(){
+    const np=document.getElementById('newPasswordForce').value.trim(),cp=document.getElementById('confirmPasswordForce').value.trim();
+    const er=document.getElementById('forceError');er.classList.remove('show');
+    if(!np){er.innerHTML='رمز جدید را وارد کنید';er.classList.add('show');return;}
+    if(np!==cp){er.innerHTML='رمزها مطابقت ندارند';er.classList.add('show');return;}
+    if(np==='1234'){er.innerHTML='نمی‌تواند 1234 باشد';er.classList.add('show');return;}
+    const ui=users.findIndex(u=>u.id===pendingUser.id);
+    if(ui!==-1)users[ui].password=np;saveUsers();
+    currentUser=pendingUser;if(currentUser.memberId)incrementLoginCount(currentUser.memberId);pendingUser=null;
+    document.getElementById('forceChangePage').classList.add('hidden');document.getElementById('appPage').classList.remove('hidden');
+    updateWelcomeMessage();showToast('رمز تغییر یافت','success');
+    currentUser.role==='admin'?renderAdminPanel():renderMemberPanel();
+}
+function updateWelcomeMessage(){
+    const b=document.getElementById('welcomeBanner');if(!b)return;
+    if(currentUser.role==='admin')b.innerHTML='<i class="fas fa-crown"></i> خوش آمدید مدیر محترم';
+    else{
+        const m=members.find(x=>x.id===currentUser.memberId);
+        b.innerHTML=`<i class="fas fa-user-circle"></i> خوش آمدید ${m?.firstName||''} ${m?.lastName||''} ${m?.isCouncil ? ' <span class="council-badge"><i class="fas fa-crown"></i> عضو شورا</span>' : ''}`;
+    }
+}
+function getUserByMemberId(id){return users.find(u=>u.memberId===id);}
+function isUsernameExists(u,ex){return users.some(x=>x.username===u&&x.memberId!==ex);}
+function changeUsername(mid,nu){if(isUsernameExists(nu,mid)){showToast('نام کاربری تکراری','error');return false;}const i=users.findIndex(u=>u.memberId===mid);if(i!==-1){users[i].username=nu;saveUsers();return true;}return false;}
+function changePassword(mid,np){if(!np||!np.trim()){showToast('رمز خالی نباشد','error');return false;}const i=users.findIndex(u=>u.memberId===mid);if(i!==-1){users[i].password=np;saveUsers();return true;}return false;}
+function incrementLoginCount(mid){const i=members.findIndex(m=>m.id===mid);if(i!==-1){members[i].loginCount=(members[i].loginCount||0)+1;saveMembers();}}
+function addMemberByAdmin(fn,ln,od,an,p1,p2,un,pw){
+    if(isUsernameExists(un)){showToast('نام کاربری تکراری','error');return false;}
+    const fp=pw||Math.random().toString(36).substring(2,8);
+    const nid=(members.length?Math.max(...members.map(m=>m.id)):0)+1;
+    const uid=(users.length?Math.max(...users.map(u=>u.id)):1)+1;
+    users.push({id:uid,username:un,password:fp,role:'member',memberId:nid});
+    members.push({
+        id:nid, firstName:fn, lastName:ln, fullName:fn+' '+ln, openDate:od, accountNumber:String(an).trim(), phone1:p1, phone2:p2, loginCount:0, transactions:[],
+        debtBalance:0, currentBalance:0, lastPayment:0, paidInstallments:0, lastDepositDate:'',
+        loanRequestDate:'', loanReceiveDate:'', loanAmount:0, loanInstallmentsCount:0, loanInstallmentAmount:0, lastLoanInstallmentDate:'', overdueInstallments:0, paidLoanInstallments:0, loanBalance:0, loanFeeDucted:0, loanWarning:'',
+        monthlyAllowance:0, totalBalanceThisMonth:0, savingsStatus:'عادی', savingsWarning:'',
+        smsGeneral:true, smsMeetings:false, smsHeads:false, smsOverdue:true, smsContests:false, smsNewsletter:false, smsOccasions:true, smsBirthday:true,
+        showLoanSection:true, showSavingsSection:true, showSmsSection:true, accountStatus:'فعال',
+        warning3: '---', remainingInstallments: 0,
+        lastLoginTime: 'هرگز',
+        openDateMiladi: '',
+        isCouncil: false
+    });
+    saveUsers();saveMembers();
+    showToast(`عضو ${fn} ${ln} اضافه شد | کاربری: ${un} | رمز: ${fp}`,'success',5000);
+    return true;
+}
+function togglePasswordView(id){const c=document.getElementById(`pw_${id}`);if(c.innerText==='••••••'){c.innerText=actualPasswords[id]||'---';c.classList.add('revealed');}else{c.innerText='••••••';c.classList.remove('revealed');}}
+function deleteMemberById(id){if(!confirm('حذف شود؟'))return;users=users.filter(u=>u.memberId!==id);members=members.filter(m=>m.id!==id);saveUsers();saveMembers();showToast('حذف شد','success');renderAdminPanel();}
+function openFullEditMember(mid) {
+    const m = members.find(x => x.id === mid);
+    if (!m) return;
+    const u = getUserByMemberId(mid);
+    const htm = `
+<div class="modal-overlay" onclick="closeModal(event)">
+<div class="modal-content" onclick="event.stopPropagation()" style="max-width: 700px;">
+<div class="modal-header"><h3><i class="fas fa-user-edit"></i> ویرایش: ${m.firstName} ${m.lastName}</h3><button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+<div class="edit-full-grid">
+<div class="input-group"><label><i class="fas fa-user"></i> نام</label><input type="text" id="edit_fn" value="${m.firstName || ''}"></div>
+<div class="input-group"><label><i class="fas fa-user"></i> نام خانوادگی</label><input type="text" id="edit_ln" value="${m.lastName || ''}"></div>
+<div class="input-group"><label><i class="fas fa-phone"></i> تلفن 1</label><input type="text" id="edit_p1" value="${m.phone1 || ''}"></div>
+<div class="input-group"><label><i class="fas fa-phone"></i> تلفن 2</label><input type="text" id="edit_p2" value="${m.phone2 || ''}"></div>
+<div class="input-group"><label><i class="fas fa-id-card"></i> شماره حساب</label><input type="text" id="edit_an" value="${m.accountNumber || ''}"></div>
+<div class="input-group"><label><i class="fas fa-calendar"></i> تاریخ افتتاح</label><input type="text" id="edit_od" value="${m.openDate || ''}"></div>
+<div class="input-group"><label><i class="fas fa-user-tag"></i> نام کاربری</label><input type="text" id="edit_un" value="${u?.username || ''}"></div>
+<div class="input-group"><label><i class="fas fa-key"></i> رمز عبور</label><input type="text" id="edit_pw" value="${u?.password || ''}"></div>
+</div>
+<div style="margin-top:25px; display:flex; gap:10px; justify-content:flex-end;">
+<button class="btn-small danger-btn" onclick="closeModal()" style="padding:10px 20px;"><i class="fas fa-times"></i> انصراف</button>
+<button class="btn-small success-btn" onclick="saveFullEditMember(${mid})" style="padding:10px 20px;"><i class="fas fa-save"></i> ذخیره</button>
+</div>
+</div>
+</div>
+`;
+    document.getElementById('customModal')?.remove();
+    const d = document.createElement('div'); d.id = 'customModal'; d.innerHTML = htm; document.body.appendChild(d);
+}
+function saveFullEditMember(mid) {
+    const m = members.find(x => x.id === mid);
+    const u = getUserByMemberId(mid);
+    if (!m) return;
+    const fn = document.getElementById('edit_fn').value.trim();
+    const ln = document.getElementById('edit_ln').value.trim();
+    const p1 = document.getElementById('edit_p1').value.trim();
+    const p2 = document.getElementById('edit_p2').value.trim();
+    const an = document.getElementById('edit_an').value.trim();
+    const od = document.getElementById('edit_od').value.trim();
+    const un = document.getElementById('edit_un').value.trim();
+    const pw = document.getElementById('edit_pw').value.trim();
+    if (!fn || !ln || !un || !pw) { showToast('فیلدهای ضروری را پر کنید', 'error'); return; }
+    if (isUsernameExists(un, mid)) { showToast('نام کاربری تکراری است', 'error'); return; }
+    m.firstName = fn; m.lastName = ln; m.fullName = fn + ' ' + ln;
+    m.phone1 = p1; m.phone2 = p2; m.accountNumber = an; m.openDate = od;
+    if (u) { u.username = un; u.password = pw; }
+    saveMembers(); saveUsers();
+    closeModal();
+    showToast('✅ اطلاعات به‌روزرسانی شد', 'success');
+    renderAdminPanel();
+}
+function sendBroadcast() {
+    const text = document.getElementById('broadcastText').value.trim();
+    if (!text) { showToast('لطفاً متنی بنویسید', 'warning'); return; }
+    const msgs = getMessages();
+    msgs.push({ id: Date.now(), type: 'broadcast', sender: 'admin', senderName: 'مدیریت صندوق', text: text, date: new Date().toLocaleDateString('fa-IR') + ' ' + new Date().toLocaleTimeString('fa-IR', {hour: '2-digit', minute:'2-digit'}), read: false });
+    saveMessages(msgs);
+    document.getElementById('broadcastText').value = '';
+    showToast('پیام همگانی ارسال شد', 'success');
+    renderAdminPanel();
+}
+function sendToAdminFromBox() {
+    const text = document.getElementById('quickMsgToAdmin').value.trim();
+    if (!text) { showToast('لطفاً متن پیام را وارد کنید', 'warning'); return; }
+    const m = members.find(x => x.id === currentUser.memberId);
+    const msgs = getMessages();
+    msgs.push({ id: Date.now(), type: 'direct', sender: currentUser.memberId, senderName: `${m.firstName} ${m.lastName}`, receiver: 'admin', text: text, date: new Date().toLocaleDateString('fa-IR') + ' ' + new Date().toLocaleTimeString('fa-IR', {hour: '2-digit', minute:'2-digit'}), read: false });
+    saveMessages(msgs);
+    document.getElementById('quickMsgToAdmin').value = '';
+    showToast('✅ پیام ارسال شد', 'success');
+    renderMemberPanel();
+    updateNotificationBell();
+}
+function toggleReplyBox(msgId) { const box = document.getElementById(`reply-box-${msgId}`); box.classList.toggle('active'); }
+function sendAdminReply(msgId) {
+    const text = document.getElementById(`reply-text-${msgId}`).value.trim();
+    if (!text) { showToast('متن پاسخ خالی است', 'warning'); return; }
+    const msgs = getMessages();
+    const originalMsg = msgs.find(m => m.id === msgId);
+    msgs.push({ id: Date.now(), type: 'reply', sender: 'admin', senderName: 'مدیریت صندوق', receiver: originalMsg.sender, replyToId: msgId, text: text, date: new Date().toLocaleDateString('fa-IR') + ' ' + new Date().toLocaleTimeString('fa-IR', {hour: '2-digit', minute:'2-digit'}), read: false });
+    saveMessages(msgs);
+    showToast('پاسخ ارسال شد', 'success');
+    renderAdminPanel();
+}
+function openAdminPrivateMsg(memberId) {
+    const m = members.find(x => x.id === memberId);
+    if (!m) return;
+    const htm = `
+<div class="modal-overlay" onclick="closeModal(event)">
+<div class="modal-content" onclick="event.stopPropagation()" style="max-width: 500px;">
+<div class="modal-header"><h3><i class="fas fa-envelope"></i> پیام به ${m.firstName} ${m.lastName}</h3><button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button></div>
+<div class="input-group"><label>متن پیام:</label><textarea id="adminPrivateMsgText" class="msg-textarea" rows="4" placeholder="پیام..."></textarea></div>
+<div style="display:flex; gap:10px; justify-content:flex-end; margin-top:15px;">
+<button class="btn-small danger-btn" onclick="closeModal()" style="padding:10px 20px;"><i class="fas fa-times"></i> انصراف</button>
+<button class="btn-small success-btn" onclick="sendAdminPrivateMessage(${m.id})" style="padding:10px 20px;"><i class="fas fa-paper-plane"></i> ارسال</button>
+</div>
+</div>
+</div>
+`;
+    document.getElementById('customModal')?.remove();
+    const d = document.createElement('div'); d.id = 'customModal'; d.innerHTML = htm; document.body.appendChild(d);
+}
+function sendAdminPrivateMessage(memberId) {
+    const text = document.getElementById('adminPrivateMsgText').value.trim();
+    if (!text) { showToast('متن پیام را وارد کنید', 'warning'); return; }
+    const m = members.find(x => x.id === memberId);
+    const msgs = getMessages();
+    msgs.push({ id: Date.now(), type: 'admin_direct', sender: 'admin', senderName: 'مدیریت صندوق', receiver: memberId, receiverName: `${m.firstName} ${m.lastName}`, text: text, date: new Date().toLocaleDateString('fa-IR') + ' ' + new Date().toLocaleTimeString('fa-IR', {hour: '2-digit', minute:'2-digit'}), read: false });
+    saveMessages(msgs);
+    closeModal();
+    showToast('پیام خصوصی ارسال شد', 'success');
+}
+function deleteMessage(msgId) {
+    if (!confirm('آیا از حذف این پیام اطمینان دارید؟')) return;
+    let msgs = getMessages();
+    msgs = msgs.filter(m => m.id !== msgId);
+    saveMessages(msgs);
+    showToast('پیام حذف شد', 'success');
+    if (currentUser.role === 'admin') renderAdminPanel(); else renderMemberPanel();
+}
+function sendMemberToMemberMessage() {
+    const phone = document.getElementById('memberPhoneInput').value.trim();
+    const text = document.getElementById('memberToMemberMsgText').value.trim();
+    if (!phone || !text) { showToast('شماره و متن را وارد کنید', 'warning'); return; }
+    const normalizedPhone = normalizeInput(phone);
+    const receiver = members.find(m => {
+        if (m.phone1 && normalizeInput(m.phone1) === normalizedPhone) return true;
+        if (m.phone2 && normalizeInput(m.phone2) === normalizedPhone) return true;
+        return false;
+    });
+    if (!receiver) { showToast('❌ چنین شخصی یافت نشد', 'error'); return; }
+    if (receiver.id === currentUser.memberId) { showToast('نمی‌توانید به خودتان پیام بدهید', 'warning'); return; }
+    const m = members.find(x => x.id === currentUser.memberId);
+    const msgs = getMessages();
+    msgs.push({ id: Date.now(), type: 'member_to_member', sender: currentUser.memberId, senderName: `${m.firstName} ${m.lastName}`, receiver: receiver.id, receiverName: `${receiver.firstName} ${receiver.lastName}`, text: text, date: new Date().toLocaleDateString('fa-IR') + ' ' + new Date().toLocaleTimeString('fa-IR', {hour: '2-digit', minute:'2-digit'}), read: false });
+    saveMessages(msgs);
+    document.getElementById('memberToMemberMsgText').value = '';
+    document.getElementById('memberPhoneInput').value = '';
+    showToast(`✅ پیام به ${receiver.firstName} ${receiver.lastName} ارسال شد`, 'success');
+    renderMemberPanel();
+    updateNotificationBell();
+}
+
+function canSpinWheelToday() {
+    if (!currentUser || !currentUser.memberId) return false;
+    const memberId = currentUser.memberId;
+    const lastSpinDate = localStorage.getItem(`lastCoinWheelSpin_${memberId}`);
+    const today = new Date().toDateString();
+    return lastSpinDate !== today;
+}
+
+function renderMemberPanel(){
+    const m=members.find(x=>x.id===currentUser.memberId);
+    if(!m){document.getElementById('dynamicContent').innerHTML='<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>عضو یافت نشد</p></div>';return;}
+    const u=getUserByMemberId(m.id);
+    const financialData = getFinancialDataFromTransactions(m);
+    const msgs = getMessages();
+    const dynamicWarnings = getDynamicWarnings(financialData);
+    const adminMsgs = msgs.filter(msg => msg.type === 'broadcast' || (msg.type === 'admin_direct' && msg.receiver === currentUser.memberId)).sort((a,b) => b.id - a.id);
+    const toAdminMsgs = msgs.filter(msg => (msg.type === 'direct' && msg.sender === currentUser.memberId) || (msg.type === 'reply' && msg.receiver === currentUser.memberId)).sort((a,b) => b.id - a.id);
+    const memberMsgs = msgs.filter(msg => msg.type === 'member_to_member' && (msg.sender === currentUser.memberId || msg.receiver === currentUser.memberId)).sort((a,b) => b.id - a.id);
+    
+    // ✅ تابع renderMsgItem - نمایش "پاسخ از طرف شورا" برای اعضا
+    const renderMsgItem = (msg, extraClass = '') => {
+        let senderDisplay = msg.senderName;
+        if (msg.isCouncilReply === true) {
+            senderDisplay = 'پاسخ از طرف شورا';
+        }
+        return `<div class="msg-item ${extraClass}"><div class="msg-sender"><i class="fas fa-user"></i> ${senderDisplay}</div><div class="msg-text">${msg.text}</div><div class="msg-date"><i class="far fa-clock"></i> ${msg.date}</div><button class="delete-msg-btn" onclick="deleteMessage(${msg.id})"><i class="fas fa-trash"></i></button></div>`;
+    };
+    
+    const renderMessageBox = (title, icon, messages, emptyText, itemClass = '') => {
+        let content = messages.length === 0 ? `<div class="empty-box"><i class="fas fa-${icon}"></i>${emptyText}</div>` : messages.map(msg => renderMsgItem(msg, itemClass)).join('');
+        return `<div class="message-box"><h4><i class="fas fa-${icon}"></i> ${title}</h4>${content}</div>`;
+    };
+    const meetingsButtonHtml = financialData.smsMeetings ? `
+<div style="margin-bottom:20px;">
+<button class="btn-small meeting-btn" onclick="openMeetingsPage()" style="padding:14px 28px;font-size:1rem;width:100%;justify-content:center;">
+<i class="fas ${m.isCouncil ? 'fa-crown' : 'fa-users-class'}"></i> ${m.isCouncil ? 'ورود به پنل شورا' : 'ورود به صفحه جلسات صندوق'}
+</button>
+</div>
+` : '';
+    const messageBoxesHtml = `<div class="section-title"><i class="fas fa-comments"></i> مرکز پیام‌ها</div><div class="message-boxes-container">${renderMessageBox('پیام‌های مدیریت', 'bullhorn', adminMsgs, 'پیامی نیست', 'broadcast')}${renderMessageBox('ارسالی به مدیریت', 'paper-plane', toAdminMsgs, 'پیامی ارسال نکرده‌اید', 'sent')}${renderMessageBox('بین اعضا', 'users', memberMsgs, 'پیامی نیست', 'member-msg')}</div><div class="send-to-admin-form" style="background:linear-gradient(145deg,rgba(209,250,229,0.3),rgba(167,243,208,0.2));padding:15px;border-radius:16px;margin-bottom:20px;border:1px solid rgba(16,185,129,0.2);"><h5><i class="fas fa-plus-circle"></i> ارسال پیام به مدیریت</h5><div class="input-group"><textarea id="quickMsgToAdmin" class="msg-textarea" style="min-height:70px;" placeholder="پیام..."></textarea></div><button class="btn-small success-btn" onclick="sendToAdminFromBox()" style="width:100%;justify-content:center;padding:10px;"><i class="fas fa-paper-plane"></i> ارسال</button></div>`;
+    const memberMessengerHtml = `<div class="member-messenger"><h3><i class="fas fa-mobile-alt"></i> ارسال پیام به عضو دیگر</h3><div class="messenger-row"><div class="input-group"><label><i class="fas fa-phone"></i> شماره موبایل</label><input type="text" id="memberPhoneInput" placeholder="09121234567"></div><div class="input-group" style="flex:2;"><label><i class="fas fa-comment"></i> متن پیام</label><textarea id="memberToMemberMsgText" class="msg-textarea" style="min-height:50px;" placeholder="پیام..."></textarea></div><button class="btn-small success-btn" onclick="sendMemberToMemberMessage()" style="padding:12px 20px;height:fit-content;"><i class="fas fa-paper-plane"></i> ارسال</button></div></div>`;
+    const warningBoxHtml = `<div class="warning-box"><h4><i class="fas fa-exclamation-triangle"></i> هشدارهای سیستم</h4><div class="warning-item"><i class="fas fa-bell"></i> <span>هشدار ۱: ${dynamicWarnings.w1}</span></div><div class="warning-item"><i class="fas fa-bell"></i> <span>هشدار ۲: ${dynamicWarnings.w2}</span></div><div class="warning-item"><i class="fas fa-bell"></i> <span>هشدار ۳: ${dynamicWarnings.w3}</span></div></div>`;
+    let lastTransactionHtml = '';
+    if (m.transactions && m.transactions.length > 0) {
+        const lastTx = getMaxIdTransaction(m.transactions);
+        if (lastTx) {
+            const headers = lastTx.headers || [];
+            const rowData = lastTx.rowData || [];
+            const tozihatIndex = headers.findIndex(h => String(h).trim().toLowerCase() === 'توضیحات');
+            const endIndex = tozihatIndex !== -1 ? tozihatIndex + 1 : headers.length;
+            let itemsHtml = '';
+            for (let i = 0; i < endIndex; i++) {
+                const header = headers[i];
+                let value = rowData[i] !== undefined && rowData[i] !== null ? rowData[i] : '---';
+                const valStr = String(value).toLowerCase().trim();
+                if (valStr === 'true') value = '<span style="color:green;font-size:1.3rem;font-weight:bold;">✅</span>';
+                else if (valStr === 'false') value = '<span style="color:red;font-size:1.3rem;font-weight:bold;">❌</span>';
+                itemsHtml += `<div class="last-transaction-item"><div class="lt-label">${header}</div><div class="lt-value">${value}</div></div>`;
+            }
+            lastTransactionHtml = `<div class="last-transaction-box"><h4><i class="fas fa-receipt"></i> آخرین تراکنش</h4><div class="last-transaction-row">${itemsHtml}</div></div>`;
+        }
+    }
+    let loanSection = '';
+    if (m.showLoanSection) {
+        loanSection = `<div class="section-title"><i class="fas fa-hand-holding-dollar" style="color:var(--warning)"></i> اطلاعات وام</div>
+<div class="user-info-card card-loan">
+<div class="user-info-item"><i class="fas fa-calendar-plus" style="color:var(--warning)"></i><label>تاریخ درخواست:</label><span>${financialData.loanRequestDate}</span></div>
+<div class="user-info-item"><i class="fas fa-calendar-check" style="color:var(--warning)"></i><label>تاریخ دریافت:</label><span>${financialData.loanReceiveDate}</span></div>
+<div class="user-info-item"><i class="fas fa-money-bill-wave" style="color:var(--warning)"></i><label>مبلغ وام:</label><span>${formatNumber(financialData.loanAmount)} تومان</span></div>
+<div class="user-info-item"><i class="fas fa-list-ol" style="color:var(--warning)"></i><label>تعداد اقساط:</label><span>${financialData.loanInstallmentsCount}</span></div>
+<div class="user-info-item"><i class="fas fa-coins" style="color:var(--warning)"></i><label>مبلغ هر قسط:</label><span>${formatNumber(financialData.loanInstallmentAmount)} تومان</span></div>
+<div class="user-info-item"><i class="fas fa-history" style="color:var(--warning)"></i><label>آخرین قسط:</label><span>${financialData.lastLoanInstallmentDate}</span></div>
+<div class="user-info-item"><i class="fas fa-exclamation-triangle" style="color:var(--danger)"></i><label>قسط معوقه:</label><span style="color:var(--danger);font-weight:800">${financialData.overdueInstallments}</span></div>
+<div class="user-info-item"><i class="fas fa-check-circle" style="color:var(--success)"></i><label>قسط پرداخت شده:</label><span>${financialData.paidLoanInstallments}</span></div>
+<div class="user-info-item"><i class="fas fa-hourglass-half" style="color:var(--info)"></i><label>قسط مانده:</label><span>${financialData.remainingInstallments}</span></div>
+<div class="user-info-item"><i class="fas fa-wallet" style="color:var(--primary)"></i><label>مانده وام:</label><span style="font-weight:800">${formatNumber(financialData.loanBalance)} تومان</span></div>
+<div class="user-info-item"><i class="fas fa-percentage" style="color:var(--info)"></i><label>کارمزد:</label><span>${formatNumber(financialData.loanFeeDucted)} تومان</span></div>
+</div>`;
+    }
+    let savingsSection = '';
+    if (m.showSavingsSection) {
+        savingsSection = `<div class="section-title"><i class="fas fa-piggy-bank" style="color:#059669"></i> موجودی و پس‌انداز</div>
+<div class="user-info-card card-savings">
+<div class="user-info-item"><i class="fas fa-receipt" style="color:#059669"></i><label>مقرری ماهانه:</label><span>${formatNumber(financialData.monthlyAllowance)} تومان</span></div>
+<div class="user-info-item"><i class="fas fa-chart-line" style="color:#059669"></i><label>موجودی تا این ماه:</label><span>${formatNumber(financialData.totalBalanceThisMonth)} تومان</span></div>
+<div class="user-info-item"><i class="fas fa-wallet" style="color:#059669"></i><label>موجودی شما:</label><span style="font-weight:800; font-size:1.1rem">${formatNumber(financialData.currentBalance)} تومان</span></div>
+<div class="user-info-item"><i class="fas fa-shield-alt" style="color:#059669"></i><label>وضعیت:</label><span class="badge success">${financialData.savingsStatus}</span></div>
+</div>`;
+    }
+    let smsSection = '';
+    if (m.showSmsSection) {
+        const smsItem = (label, isActive) => `<div class="sms-item"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:600;color:var(--gray-700)">${label}</span><span class="badge ${isActive ? 'success' : 'warning'}">${isActive ? 'فعال ✅' : 'غیرفعال ❌'}</span></div></div>`;
+        smsSection = `<div class="section-title"><i class="fas fa-sms" style="color:#0891b2"></i> وضعیت پیامکی</div>
+<div class="user-info-card card-sms"><div class="sms-grid">
+${smsItem('سامانه کلی', financialData.smsGeneral)}
+${smsItem('پیامک جلسات', financialData.smsMeetings)}
+${smsItem('سرپرستان', financialData.smsHeads)}
+${smsItem('معوقات', financialData.smsOverdue)}
+${smsItem('مسابقات', financialData.smsContests)}
+${smsItem('خبرنامه', financialData.smsNewsletter)}
+${smsItem('مناسبتی', financialData.smsOccasions)}
+${smsItem('تولد', financialData.smsBirthday)}
+</div></div>`;
+    }
+    
+    // ✅ گردونه سکه
+    const canSpin = canSpinWheelToday();
+    const coinWheelHtml = `
+<div class="coin-wheel-section">
+<h3><i class="fas fa-dharmachakra"></i> گردونه شانس سکه</h3>
+<div class="coin-wheel-container">
+<div class="coin-wheel-pointer"></div>
+${buildCoinWheelHTML()}
+</div>
+<button class="btn-small coin-wheel-btn" id="spinCoinWheelBtn" onclick="spinCoinWheel()" ${!canSpin ? 'disabled' : ''}>
+<i class="fas ${canSpin ? 'fa-sync-alt' : 'fa-clock'}"></i> ${canSpin ? 'چرخش گردونه' : 'فردا دوباره امتحان کنید'}
+</button>
+<div class="coin-wheel-result" id="coinWheelResult"></div>
+<div class="coin-wheel-info">
+<i class="fas fa-info-circle"></i> هر روز فقط یکبار می‌توانید گردونه را بچرخانید و سکه برنده شوید!
+</div>
+</div>
+`;
+    
+    const finalOpenDate = (financialData.openDateFromExcel && financialData.openDateFromExcel !== '---') ? financialData.openDateFromExcel : (m.openDate || '---');
+    const statusColor = financialData.accountStatus === 'فعال' ? 'var(--success)' : (financialData.accountStatus === 'مسدود' ? 'var(--danger)' : 'var(--warning)');
+    let durationText = calculateDuration(financialData.openDateMiladi);
+    document.getElementById('dynamicContent').innerHTML=`<div class="member-panel">
+<div class="login-count"><i class="fas fa-shield-alt"></i> تعداد ورود: ${m.loginCount||0} <span style="font-size:0.8rem;color:var(--gray-500);margin-right:10px;">(آخرین: ${m.lastLoginTime || 'هرگز'})</span></div>
+${meetingsButtonHtml}
+${messageBoxesHtml}
+${memberMessengerHtml}
+${warningBoxHtml}
+${lastTransactionHtml}
+<div class="section-title"><i class="fas fa-id-card"></i> اطلاعات حساب</div>
+<div class="user-info-card card-account">
+<div class="user-info-item"><i class="fas fa-user" style="color:var(--info)"></i><label>نام کامل:</label><span>${m.firstName||''} ${m.lastName||''}</span></div>
+<div class="user-info-item"><i class="fas fa-university" style="color:var(--info)"></i><label>شماره حساب:</label><span>${m.accountNumber||'---'}</span></div>
+<div class="user-info-item"><i class="fas fa-id-badge" style="color:var(--secondary)"></i><label>وضعیت حساب:</label><span style="color:${statusColor}; font-weight:800; font-size:1.05rem">${financialData.accountStatus}</span></div>
+<div class="user-info-item"><i class="fas fa-calendar-alt" style="color:var(--info)"></i><label>تاریخ افتتاح:</label><span>${finalOpenDate}</span></div>
+<div class="user-info-item"><i class="fas fa-calendar-check" style="color:var(--success)"></i><label>مدت حضور در صندوق:</label><span style="font-weight:800; color:var(--success)">${durationText}</span></div>
+<div class="user-info-item"><i class="fas fa-phone" style="color:var(--info)"></i><label>تلفن 1:</label><span>${m.phone1||'---'}</span></div>
+<div class="user-info-item"><i class="fas fa-phone-alt" style="color:var(--info)"></i><label>تلفن 2:</label><span>${m.phone2||'---'}</span></div>
+</div>
+<div class="section-title"><i class="fas fa-user-cog"></i> اطلاعات کاربری</div>
+<div class="user-info-card card-user">
+<div class="user-info-item"><i class="fas fa-user-tag" style="color:var(--secondary)"></i><label>نام کاربری:</label><span id="mu">${u?.username||'---'}</span><button class="btn-small edit-btn" onclick="showMemberEditUsername()"><i class="fas fa-edit"></i></button></div>
+<div class="user-info-item"><i class="fas fa-key" style="color:var(--secondary)"></i><label>رمز عبور:</label><span>••••••</span><button class="btn-small edit-btn" onclick="showMemberEditPassword()"><i class="fas fa-edit"></i></button></div>
+</div>
+<div id="mef"></div>
+${loanSection}
+${savingsSection}
+${smsSection}
+<div class="section-title">
+<i class="fas fa-file-invoice"></i> صورتحساب
+<button class="btn-small success-btn" style="margin-right: auto;" onclick="exportMemberTransactions(${m.id})">
+<i class="fas fa-file-excel"></i> دانلود اکسل صورتحساب
+</button>
+</div>
+<div class="info-box"><i class="fas fa-list"></i> تعداد تراکنش‌ها: ${(m.transactions||[]).length}</div>
+<div id="mst">${renderExcelTable(m.transactions, false)}</div>
+${coinWheelHtml}
+</div>`;
+}
+function showMemberEditUsername(){document.getElementById('mef').innerHTML=`<div class="edit-inline"><input id="mnu" value="${document.getElementById('mu').innerText}"><button class="btn-small success-btn" onclick="saveMemberUsername()"><i class="fas fa-save"></i></button><button class="btn-small danger-btn" onclick="cancelMemberEdit()"><i class="fas fa-times"></i></button></div>`;}
+function showMemberEditPassword(){document.getElementById('mef').innerHTML=`<div class="edit-inline"><input id="mnp" placeholder="رمز جدید"><button class="btn-small success-btn" onclick="saveMemberPassword()"><i class="fas fa-save"></i></button><button class="btn-small danger-btn" onclick="cancelMemberEdit()"><i class="fas fa-times"></i></button></div>`;}
+function saveMemberUsername(){const nu=document.getElementById('mnu').value.trim();if(!nu){showToast('خالی نباشد','error');return;}if(changeUsername(currentUser.memberId,nu)){document.getElementById('mu').innerText=nu;currentUser.username=nu;cancelMemberEdit();showToast('نام کاربری تغییر یافت','success');}}
+function saveMemberPassword(){const np=document.getElementById('mnp').value.trim();if(!np){showToast('خالی نباشد','error');return;}if(changePassword(currentUser.memberId,np)){currentUser.password=np;cancelMemberEdit();showToast('رمز تغییر یافت','success');}}
+function cancelMemberEdit(){document.getElementById('mef').innerHTML='';}
+function login(){
+    const un=document.getElementById('loginUsername').value.trim();
+    const pw=document.getElementById('loginPassword').value;
+    const er=document.getElementById('loginError');er.classList.remove('show');
+    if(!un||!pw){er.innerHTML='نام کاربری و رمز را وارد کنید';er.classList.add('show');return;}
+    const normalizedUn = normalizeInput(un);
+    const normalizedPw = normalizeInput(pw);
+    const u = users.find(x => normalizeInput(x.username) === normalizedUn && normalizeInput(x.password) === normalizedPw);
+    if(!u){er.innerHTML='نام کاربری یا رمز اشتباه است';er.classList.add('show');return;}
+    if(normalizedPw==='1234'&&u.role!=='admin'){pendingUser=u;document.getElementById('loginPage').classList.add('hidden');document.getElementById('forceChangePage').classList.remove('hidden');return;}
+    currentUser=u;
+    if(u.role==='member'&&u.memberId){
+        incrementLoginCount(u.memberId);
+        const mIndex = members.findIndex(m => m.id === u.memberId);
+        if(mIndex !== -1) { members[mIndex].lastLoginTime = new Date().toLocaleString('fa-IR'); saveMembers(); }
+        addCoin();
+    }
+    document.getElementById('loginPage').classList.add('hidden');document.getElementById('appPage').classList.remove('hidden');
+    updateWelcomeMessage();showToast(`خوش آمدید ${u.role==='admin'?'مدیر':un}`,'success');
+    u.role==='admin'?renderAdminPanel():renderMemberPanel();
+}
+function logout(){currentUser=null;pendingUser=null;adminSearchQuery='';currentMeetingsTab='announcements';['loginPage','forceChangePage','appPage'].forEach((id,i)=>document.getElementById(id).classList[i===0?'remove':'add']('hidden'));document.getElementById('loginUsername').value='';document.getElementById('loginPassword').value='';showToast('خارج شدید','success');}
+</script>
+</body>
+</html>
